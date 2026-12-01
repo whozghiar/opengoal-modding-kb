@@ -60,7 +60,10 @@ task compile-check
   window and the screenshots come out 1280 x 720: everything is stretched 1.33 times across, so a
   circle drawn round in the window shows as an ellipse. Judge proportions in the window, not in
   the picture (the battlefront mod's radar, 2026-11-14: `Setting window size to 640 x 480` in the
-  run's log, `FBO Setup: requested 1280x720` at each shot).
+  run's log, `FBO Setup: requested 1280x720` at each shot). The size is the settings' own: give
+  `pc-register-screen-shot-settings` 1920 x 1440 and the shot comes out at that size, the window's
+  4:3, nothing stretched (the battlefront mod's class pictures and a letter centered to the pixel,
+  round 62, 2026-12-01). Two shots asked in the same frame keep only the last: wait 1 s between.
 - A motion shown as a GIF: a `pc-screen-shot` every N game frames (`pc-register-screen-shot-settings`
   at 640 x 360 keeps up), then the frames joined. GIF delays are whole hundredths of a second, so
   a frame of 4 game frames (66.7 ms) saved as 67 ms is stored as 60 ms and plays 11 % fast: give

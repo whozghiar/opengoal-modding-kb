@@ -1919,6 +1919,14 @@ such a picture after the page's own block closes. Verified: jak3, the battlefron
 page picture (the crash, then the map in 578 and the picture in 580, both right on screen),
 2026-11-14.
 
+**Any size of picture.** A sprite's texel coordinates (`sprite-tmpl`, UV) are read against the
+size uploaded (`direct_basic_textured.frag` divides by `textureSize`), not against TEX0's `tw` and
+`th`, which only round it up to a power of two: a 270 x 360 picture uploads and draws whole. Keep
+several pictures one after the other in one array, each with its own 256-color palette, and upload
+only the one shown, passing `pc-upload-map-texture` the address of its texels and of its palette
+(`&+` the array's first element by its offset). Verified: jak3, the battlefront mod's class
+pictures (ten 270 x 360 pictures, each with its palette, round 62), 2026-12-01.
+
 **The minimap's own textures differ from that map.** The START menu's map lays the streets over a
 textured ground; the in-game minimap's textures have a flat dark gray ground (same streets, water
 and scale). Haven City's minimap is a grid of 5 x 7 cells of 384 m: column `(x + 768 m) / 384 m`,
@@ -2396,7 +2404,13 @@ the level holding the art and then calls `shield-sphere-init-by-other`: `initial
 the art up in the process's level, and without it the process goes straight to
 `process-drawable-art-error`. Its stock post tints it red as it heats (`color-emissive`); a
 `shield-post` override that calls the parent can keep a constant red. `'active` answers #t while it
-stands and nothing once it explodes or dies. Its own collision stops the player's shots too (5.9 m
+stands and nothing once it explodes or dies. Around another process (an objective of yours), make
+that process its owner and its parent (`:to`), with no collision (below), and count the hits on the
+owner's own shape: the owner cannot `go` the shield into `explode` (`go` changes the calling
+process's state); send it an event its `shield-event-handler` override answers with
+`(go (method-of-object this explode))`. Its heat (`heat-info current-heat-value`) set from the owner
+reddens it at each hit. Verified: jak3, the battlefront mod's precursor artifact (round 62, scenario
+153: its shield's health spent, the shield burst into its shards). Its own collision stops the player's shots too (5.9 m
 out from a shield of 3 m around the player). With the shield level (above) stopping the attacks, a
 sphere for the look alone takes no collision: after the spawn, set its root's `backup-collide-as`
 and `backup-collide-with` to `(collide-spec)`, and its root prim's: its states take the collision
@@ -3740,6 +3754,18 @@ free. The punch lunges on its clip's `align`: 30 m/s at once, then slowing to 1/
 3.0 m from a stand and 3.3 m at a run. A foe's spheres are its `root-prim`, or for a group (prim type 0)
 its `child` array, 80 bytes each.
 
-Verified: jak3, `engine/target/target-util.gc`, `engine/target/target.gc`; the battlefront mod's
-round 61, scenario 149 (Jak put in `target-running-attack` and `target-attack`, his travel and
-danger mode every other frame) and `bf-shape-touches?` (scenario 150), 2026-11-25.
+A blow of yours sent as Jak's (`send-event` 'attack with a `static-attack-info`) gives the foe
+Jak's reaction when it carries his mode and penetrate: `'spin` with `(penetrate touch spin)`,
+`'punch` with `(penetrate touch punch)` (`target-danger-set!`); a guard then goes to its `knocked`
+state (`penetrate->knocked-type` gives `none`: the soft knock away from the attacker). The hit's
+sparks, sound and pad buzz are Jak's own, played when his collision attack lands
+(`target-handler.gc` `target-send-attack`, then his `'hit` event): `group-spin-hit` and
+`spin-hit` for a spin, `group-punch-hit` and `punch-hit` for a punch, at the contact. A blow sent
+by event plays none of them: spawn them yourself.
+
+Verified: jak3, `engine/target/target-util.gc`, `engine/target/target.gc`,
+`engine/target/target-handler.gc`, `engine/ai/enemy.gc`; the battlefront mod's round 61, scenario
+149 (Jak put in `target-running-attack` and `target-attack`, his travel and danger mode every other
+frame) and `bf-shape-touches?` (scenario 150), 2026-11-25; round 62, scenario 152 (the Baron's
+sword sent as `'spin`: the guard's `incoming penetrate-using` #x21, the guard `knocked`),
+2026-12-01.
