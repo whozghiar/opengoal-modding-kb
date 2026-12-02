@@ -98,6 +98,13 @@ When adding custom actors or modifying `decompiler/config/jak[x]/*.jsonc`:
 3. A decompiler change is inert until extraction is re-run — the game loads
    baked `.fr3` files and `.go` files produced offline by extraction.
 
+The binaries of a worktree are its own (`out/build`): after a merge of master-dev that changed
+the type system, the old ones refuse the new `decompiler/config/jak[x]/all-types.gc`. `task extract`
+then stops at once (exit 9) with `Invalid option in field specification: :handle-type when parsing
+decompiler type file`; rebuild both, `task build-release-decomp` and `task build-release-game`
+(goalc reads the same syntax), then extract. Verified: jak3, the Praxis KG Invasion worktree after
+the 2026-11-10 decompx sync, 2026-12-02.
+
 ---
 
 ## 5. Retail boot vs. debug boot
