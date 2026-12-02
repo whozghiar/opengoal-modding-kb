@@ -346,3 +346,23 @@ Verified: jak2, `engine/game/effect-control.gc` (`do-effect`, `ecf0`, `ecf1`),
 `engine/process-drawable/process-drawable.gc`, `levels/city/traffic/traffic-engine.gc`,
 `game/overlord/jak2/iso.h`; the mod Haven City Rebellion's smoke tests T1 to T5 (blue guards'
 clips and deaths, 60-guard war, Jak 3 lines played with no file error), 2026-12-02.
+
+**`go` from a `trans` runs the new state's `trans` before returning: two states that send each
+other back in the same frame recurse until the GOAL stack overflows.** City Insurrection's war
+scan ran in the guards' `active` and `search` trans and called `go-hostile`; `hostile` sends a
+guard whose foe is another guard (no Jak visibility flags) back to `search` at once, and `search`
+scanned again: active/search, hostile, search, hostile... in one frame. The overflow corrupted
+memory and the game died elsewhere: collide-hash reading address 0x14 under a guard's
+line-of-sight probe, an illegal instruction in a later `deactivate`, mostly at a war start.
+Allow one such `go` per process per frame: every state entered sets `state-time`, so skip the
+call when `(= (-> this state-time) (current-time))`.
+
+A native crash gives only an exit code (0xC0000005, 0xC000001D). A vectored exception handler in
+`gk` that prints `RIP` and the stack's return addresses as offsets in GOAL memory, matched against
+the log's `link finish: <object> (main @ 0x... size 0x...)` lines, names the object files of the
+chain; there the stack pointer sat 28 KB below where shallow crashes had it.
+
+Verified: jak2, `kernel/gstate.gc` (`go` from a non-code context),
+`levels/city/traffic/citizen/guard.gc` (`hostile`, `search`); the mod Haven City Rebellion,
+2026-12-02: the stress scenario switching the war on and off 10 times crashed at the 1st, 2nd or
+7th war start in 4 runs, then passed 10 of 10 starts at 60 and at 80 guards with the guard.
