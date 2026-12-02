@@ -2657,6 +2657,19 @@ texture of its own: `sp-launch-particles-death` gives it the death texture, so l
 Run it for 15 frames from a small process holding the dying one's handle, and set the draw's
 `no-draw` status from the fourth frame, as the generic renderer hides the mesh.
 
+To match the stock dissolve frame by frame, launch the sparks only while the mesh shows, its first
+4 frames (`death-draw-overlap`), about 60 a frame on the bones (a random point between a joint and
+its parent, up to 35 cm off it), then hide the mesh. Shot from each one's death start, a stock blue
+guard's cloud is a white glow for about 10 frames, then a burst of drifting sparks (part 53 turns
+into part 56 0.1 to 0.165 s after launch); sparks launched for all 16 frames of the timer, 30 to 100
+a frame, kept the rebuilt cloud white twice as long. Drawing the stock guard's own mesh
+(`crimson-guard-lod0`, same skeleton) on the build-actor model for the generic dissolve, `mgeo` set
+to it and the death timer given back, crashed `gk` in the renderer at the first death.
+
+Verified: the mod Haven City: New Dawn's test `war-death` (a Krimzon Guard model and a blue guard
+killed in the same frame, frames compared from each one's start; the mesh swap's crash in run
+`nd-war-death-crash5`), 2026-12-02.
+
 **A `nav-enemy` playing a guard's death clip.** The clip does not run `death-default` itself: it
 sends its process `'event-death`, and Jak 3's guard runs the effect from its event handler
 (`crimson-guard` `event-handler`, `levels/city/traffic/citizen/guard.gc`). A `nav-enemy` of a mod
