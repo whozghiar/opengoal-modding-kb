@@ -335,6 +335,23 @@ full art-group registration boilerplate — see
 for the exact call. Reach for the manual multi-line registration only when
 you need multiple LODs, several named animations, or non-default naming.
 
+Its mesh's limits:
+- **255 vertices a primitive.** `build-actor` stops on a larger one (`primitive of mesh ... has too
+  many vertices`): split it into runs of triangles that fit.
+- **255 vertices a collide mesh.** `:gen-mesh #t` builds one from the whole mesh (`Mesh ... has too
+  many vertices`): build a larger model with `:gen-mesh #f` and give its process collision spheres.
+- **Vertex colors.** A primitive without `COLOR_0` gets white (logged as an error), and a static
+  model drew overexposed beside the ripped models; with the gray of a ripped merc model's (Ashelin's
+  average 0.43) it drew as they do. A background rip's `COLOR_0` are time-of-day weights, not colors
+  (0 to 0.12 on Jak 2's oracle).
+- **A piece of a background.** A background rip (`<level>-background.glb`) holds each TIE prototype
+  as a node of its own, its instances in world space: its triangles, moved to the origin, make a
+  static model (normals made from them: the background has none).
+
+Verified: jak3, `goalc/build_actor/common/MercExtract.cpp`, `goalc/build_actor/jak3/build_actor.cpp`;
+the battlefront mod's Oracle (Jak 2's `whole-oracle` TIE, 2615 triangles in 20 primitives, in a
+Jak 3 custom level), round 63, 2026-12-02.
+
 Where the `.glb` must live depends on where the object needs to render:
 - To use it **inside existing (vanilla) levels**, `task extract`'s level
   baker reads every `.glb` of `custom_assets/jak[x]/models/<level>/` into

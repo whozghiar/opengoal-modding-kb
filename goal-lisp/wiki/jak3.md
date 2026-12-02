@@ -3586,6 +3586,15 @@ Test a float for NaN by its bits; it also catches infinities:
   (= (logand (the-as int f) #x7f800000) #x7f800000))
 ```
 
+A float compare does not catch it: `(= f f)` and `(< (fabs f) big)` are both true for a NaN (the
+compiler's `ucomiss` sets the zero and carry flags for an unordered pair).
+
+A collision query built from a NaN place (a unit's line of sight to a foe at NaN) made the stock
+collide-cache fill read far outside the game's memory: an access violation in `collide-cache`
+method 18, below `fill-using-line-sphere`. A `fill-using-bounding-box` / `fill-using-line-sphere`
+override that leaves the cache empty (`num-tris` and `num-prims` 0) for a query whose start, move,
+radius or box is NaN or beyond 20 km, and calls the stock fill otherwise, held.
+
 What held it in a battle of 80 units:
 
 - **Put the turn back.** In `flying-turret.gc` `enemy-common-post`, right after
@@ -3669,6 +3678,44 @@ group's name in `init-enemy!`, picked per unit.
 Verified: jak3, `engine/data/art-elts.gc`, `levels/city/protect/roboguard-city.gc` and
 `levels/common/enemy/spydroid.gc` (`init-enemy!`); the battlefront mod's round 46 (its blue
 robotguard and spider robot, scenarios 130 and 131), 2026-11-18.
+
+## 4.50b Two city levels in turn: settings that outlive their level
+
+Jak 3's city code logs in with each level that carries it (`ctywide-login`, `ctywide-logout`,
+`levels/city/common/ctywide-init.gc`). Its borrow manager (`cty-borrow-manager.gc`) keeps two
+settings alive 1000 s with `persist-with-delay`, each naming a list of the level's own heap:
+
+| Setting | Key | Value |
+|---|---|---|
+| `city-sound` | `'cty-borrow-manager-city-sound` | `*faction-sound-list*` |
+| `borrow-hold` | `*city-borrow-manager*`, an object of the level's heap | `*cty-borrow-manager-list*` |
+
+They outlive the level. Jak 3 only ever reloads its own city at the same place, so they name the
+same data again. Two levels carrying the city code, loaded in turn in the same heap (a mod's
+ported cities), leave the second reading the first one's freed memory: a crash in
+`city-sound-expand-want-list` (`update-sound-banks`), then, that one removed, in the borrow
+manager's method 16. Kill, at logout, every persisted setting whose key or value lies in the
+level's heap:
+
+```lisp
+(kill-matching
+  (-> *setting-control* engine-pers)
+  (lambda ((eng engine-pers) (c connection-pers) (lo object) (hi object))
+    (let ((k (the-as uint (-> c key)))
+          (v (the-as uint (-> c param 1))))
+      (or (and (>= k (the-as uint lo)) (< k (the-as uint hi)))
+          (and (>= v (the-as uint lo)) (< v (the-as uint hi))))))
+  (-> arg0 heap base)
+  (-> arg0 heap top-base))
+```
+
+`(kill-persister *setting-control* key value)` removes one: its second argument, typed
+`engine-pers`, is the key (`(the-as engine-pers 'my-key)`, as `cam-states.gc` calls it).
+
+Verified: jak3, `levels/city/common/cty-borrow-manager.gc`, `engine/game/settings.gc`
+(`persist-with-delay`, `kill-persister`), `engine/engine/connect.gc` (`kill-matching`); the
+battlefront mod's round 63, a temporary vectored exception handler naming both crashes, then
+scenarios 156 (Jak 2's city, then Spargus) and 158 (the other way) running, 2026-12-02.
 
 ## 4.51 Particles: naming a new group, Jak 1 effects in Jak 3
 

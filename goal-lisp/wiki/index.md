@@ -95,6 +95,7 @@ subsystem differences, not restatements of the shared material.
   - [4.48 A death that pins the camera: tf6, tf12, tf14](jak3.md#448-a-death-that-pins-the-camera-tf6-tf12-tf14)
   - [4.49 Which sound plays: the banks, Jak's cries, the guards' voice](jak3.md#449-which-sound-plays-the-banks-jaks-cries-the-guards-voice)
   - [4.50 Units fighting units: NaN places that spread](jak3.md#450-units-fighting-units-nan-places-that-spread)
+  - [4.50b Two city levels in turn: settings that outlive their level](jak3.md#450b-two-city-levels-in-turn-settings-that-outlive-their-level)
   - [4.51 Particles: naming a new group, Jak 1 effects in Jak 3](jak3.md#451-particles-naming-a-new-group-jak-1-effects-in-jak-3)
   - [4.52 A walking character of your own: move it on probes](jak3.md#452-a-walking-character-of-your-own-move-it-on-probes)
   - [4.53 Jak's blows: their hitboxes, lengths and lunge](jak3.md#453-jaks-blows-their-hitboxes-lengths-and-lunge)
