@@ -49,7 +49,10 @@ every change is undone with `undo`.
    creatures: the export leaves out a creature with no nav mesh under it).
 4. Rule 2: check the backs of the facades from where the player walks.
 5. Light and weather: `set_view` (`hour`, `weather`: clear, few_clouds, haze, smog, overcast,
-   overcast_fog, rain, storm, storm_rain, storm_fog), `match_lighting` for pieces of Jak II.
+   overcast_fog, rain, storm, storm_rain, storm_fog), `match_lighting` for pieces of Jak II. Lamps:
+   `place` kind `gameplay`, name `lamp` (`lamp`: color, radius, when night|always|flicker), lit at
+   once, `set_lamp` to change one; then `bake_light` for the shadows and the dark corners, and look
+   at it at night (`set_view` `hour` 22).
 6. Rule 3, then `save_project` (only when the user asks to save) and `export_level` when asked.
 
 ## Do not
