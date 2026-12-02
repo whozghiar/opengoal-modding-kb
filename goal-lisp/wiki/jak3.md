@@ -1487,7 +1487,12 @@ frame index); set `frame-post-put-away` (a `basic`: `(the-as basic #t)`) right a
 the push clears it: at the clip's end `interp` goes to 0 and the upper body blends back into the
 legs' clip. Without it the clip holds its end, then plays `base-anim`; never leave `base-anim` #f
 there, `update` would make a channel of `#f`. `(-> top frame-targ)` turns #f when a pushed clip
-ends: the moment to push the next one. The joint-control's `relocate` moves the top-anim with a
+ends: the moment to push the next one. `interp` is the upper body's weight and the control
+applies it at once (`frame-interp 1` takes its value each frame): set to 1.0 the clip snaps over
+the legs' clip. To ease it in, push with `interp` a little above 0 (0.05), then raise it each
+frame toward 1.0 over about 0.15 s; the way out needs nothing, the control lowers it at 8 per
+second once the clip ends (the battlefront mod's round 64: a guard's shot and reload on the run,
+sampled frame by frame, 2026-12-02). The joint-control's `relocate` moves the top-anim with a
 heap that compacts. Crimson guard skeleton (`crimson-guard-lod0`): above the hips are swivelMe 3 to
 left_wrist 17, the fingers 25 to 27 and the head, ears and thumbs 29 to 40, `#x1ffee03fff8`; the
 hips 18 hold the legs (18 to 24, 28). The bit is the joint's node index (`joint-nodes.gc`

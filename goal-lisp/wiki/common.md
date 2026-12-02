@@ -904,6 +904,13 @@ pause menu and slows down with the world. A time taken from another clock, such 
 `time-elapsed?` gives nonsense. Compare on the clock the time came from:
 `(>= (- (-> *display* real-clock frame-counter) t) d)`.
 
+The same holds for code that one process runs on another's behalf: a camera hook, a `post`
+callback or a `defun` called from another process reads the caller's clock through
+`current-time` and `time-elapsed?`. A time stored by the object itself then compares against
+another clock, and the test fails or passes at once. Read the object's own clock there,
+`(-> obj clock frame-counter)` (the battlefront mod's round 64: a lean timed on the player's
+avatar but run from the camera hook was cleared on its first frame, 2026-12-02).
+
 Verified: jak3, goal_src/jak3/kernel/gkernel-h.gc (the macro, line 690), 2026-10-28.
 
 ### 1.4.22 A null pointer is 0, not `#f`: test it with `nonzero?`

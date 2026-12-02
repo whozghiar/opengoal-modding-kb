@@ -372,6 +372,15 @@ Where the `.glb` must live depends on where the object needs to render:
   [Registering a new source file](common.md#registering-a-new-source-file).
 - To ship it **only inside a purpose-built custom level**, a single copy
   under `models/custom_levels/` is enough (see §9).
+- **One model in two custom levels:** declare its `build-actor` once in
+  `game.gp` (with its `*file-entry-map*` pre-mark); a second declaration of
+  the same art group stops the build (`multiple ways to make output`). Each
+  level still bakes the model: a ported level's `port.jsonc` lists it in
+  `custom_models` as `{"name": "<model>", "build": false}`, so the level
+  carries it without a second `build-actor` (the battlefront mod's
+  `scripts/level_port`, not on master-dev yet).
+  Verified: jak3, the battlefront mod's Krew and his clone in both war
+  zones' levels, built and played in each, 2026-12-02.
 - Either way, the `build-actor` declaration in `game.gp` always reads its
   source `.glb` from `models/custom_levels/`, regardless of where the baked
   runtime copy lives.
