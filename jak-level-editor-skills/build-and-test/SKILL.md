@@ -1,6 +1,6 @@
 ---
 name: build-and-test
-description: Build Jak Level Editor (Rust + Tauri + Svelte) and run its tests. Use after any change to crates/, ui/, src/, src-tauri/, lang/ or data/, before saying a change works, and when the link fails because the editor is running.
+description: Build Jak Level Editor (Rust + Tauri + Svelte), run its tests and its lint. Use after any change to crates/, ui/, src/, src-tauri/, lang/ or data/, before saying a change works, before every push, and when the link fails because the editor is running.
 ---
 
 # Build and test the editor
@@ -51,6 +51,20 @@ meshes.
 
 Every new piece of logic leaves one check: a `#[test]` in the `#[cfg(test)] mod tests` of its file
 (or `crates/core/tests/*.rs` for the whole engine).
+
+## Lint, before every push
+
+GitHub's Lint workflow (`.github/workflows/lint.yaml`) fails a push whose code is not formatted
+or whose interface does not type-check. Run it locally before every `git push`, and push only once
+it passes:
+
+```bash
+npx yarn lint      # cargo fmt --check, Prettier --check, svelte-check: what the workflow runs
+cargo fmt --all    # fixes the Rust formatting
+npx yarn format    # fixes the interface's formatting (Svelte, TypeScript, YAML, JSON)
+```
+
+Formatting is part of the change: commit the formatted files with it.
 
 ## Check in the running editor
 
