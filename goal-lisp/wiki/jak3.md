@@ -2581,6 +2581,34 @@ group for its clips. Make one by hand right after `initialize-skeleton`, on the 
 
 The process heap walk and `relocate` (`engine/entity/relocate.gc`) then move it like a stock one.
 
+**Borrowing a stock art group's clips, from the first frame.** Pointing the draw at a stock art
+group (`(set! (-> this draw art-group) ag)`, its clips in the same order as the model's) after
+`initialize-skeleton` leaves channel 0 on the clip `initialize-skeleton` put there, the skeleton
+group's `janim` from the model's own art group (`process-drawable.gc`), until a state sets another
+clip. A unit that idles keeps it: one sample in 1,760 of a mod's soldiers sat on its own model's
+idle. Swap the channels' clips in the same step, by index:
+
+```lisp
+;; ag: the stock art group, same clip order; before (set! (-> this draw art-group) ag)
+(let ((own (-> this draw art-group)))
+  (dotimes (i (-> this skel active-channels))
+    (let ((fg (-> this skel root-channel i frame-group)))
+      (dotimes (k (min (-> own length) (-> ag length)))
+        (if (and (nonzero? fg) (= (-> own data k) fg) (= (-> ag data k type) art-joint-anim))
+            (set! (-> this skel root-channel i frame-group) (the-as art-joint-anim (-> ag data k))))))))
+```
+
+To check clips from a test, read a channel's `frame-group` only when it is a clip: a channel never
+given one holds 0, not `#f`, and an active channel of a stock blue guard once held a pointer to no
+object; reading its name crashed the game both times. Test `(and (nonzero? fg) (= (-> fg type)
+art-joint-anim))` first, and tell clips apart by name (`string-prefix= "crimson-guard-"`): a
+build-actor model's own clips are named after the model.
+
+Verified: jak3, `engine/process-drawable/process-drawable.gc` (`initialize-skeleton`); the mod Haven
+City: New Dawn's smoke tests `place-soldiers` (1,759 of 1,760 soldier samples on Jak 3's guard clips
+before the swap, 1,920 of 1,920 after) and `war-clips` (1,726 of 1,726 Krimzon Guard samples), and
+the two crashes of the audit, 2026-12-02.
+
 **`death-default` crashes a custom model.** The effect sets the draw's `death-timer`, which sends the
 mesh to the generic renderer for 15 frames (`merc-death.gc`; on PC, `foreground.gc`'s reassign to
 merc keeps generic for a nonzero `death-timer`). A build-actor model has only a dummy `merc-ctrl`
