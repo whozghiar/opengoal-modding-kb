@@ -317,3 +317,32 @@ instead:
 (vehicle-tracker-array traffic-tracker :inline :overlay-at (-> tracker-array 1))
 ```
 
+
+**A build-actor guard plays the stock guard's clips and death.** A recolored `crimson-guard`
+built by `build-actor` (same 38 joints) can look its clips up in the stock art group: right after
+`initialize-skeleton`, find `"crimson-guard"` in `(-> this level art-group string-array)` and set
+`(-> this draw art-group)` to the matching `art-group-array` entry (its own lods stay; never
+`load-to-heap-by-name`, which loads from disk in a debug boot). It has no effect-control (no
+`effect-name` lump), so allocate one on the process heap with `(effect-control-flag ecf0)`:
+`do-effect` then sends the process `'effect-control` before each effect, as stock `citizen-enemy`
+does. Answer `'death-default` with `#t` and make the cloud yourself: the effect's `death-timer`
+sends the mesh to the generic renderer, which crashes on build-actor's dummy `merc-ctrl`. The
+stock `death-default` is 75 ticks over the time factor (15 frames), mesh drawn 4 frames, part 73
+through `merc-death-spawn`. Run the cloud in a child process: the die states wait for children
+before `cleanup-for-death`; re-read the guard from `(-> self parent)` after each `suspend`.
+
+**Traffic pools hold 20 pooled processes per type.** `add-reserved-process`
+(`levels/city/traffic/traffic-engine.gc`) drops a 21st from the pool while it stays alive, and
+`inactive-object-array` is 21 x 20 handles: a want-count above 20 needs both raised. The guard
+tracker holds 126 active objects and counts its pooled ones in an int8. City Insurrection's war ran
+4 minutes with 30 + 30 guards; 40 + 40 crashed within 40 s.
+
+**Jak 2's VAG directory is full.** `VAGDIR.AYB` has 2728 entries, the overlord's `VAG_COUNT`: new
+voice lines need a second directory and wad read by the overlord (`game/overlord/jak2/iso.cpp`,
+`iso_api.cpp`). Jak 3's lines play in Jak 2 as they are (same VAG header with sample rate).
+
+Verified: jak2, `engine/game/effect-control.gc` (`do-effect`, `ecf0`, `ecf1`),
+`engine/gfx/foreground/merc/merc-death.gc`, `levels/city/traffic/citizen/citizen-enemy.gc`,
+`engine/process-drawable/process-drawable.gc`, `levels/city/traffic/traffic-engine.gc`,
+`game/overlord/jak2/iso.h`; the mod Haven City Rebellion's smoke tests T1 to T5 (blue guards'
+clips and deaths, 60-guard war, Jak 3 lines played with no file error), 2026-12-02.
