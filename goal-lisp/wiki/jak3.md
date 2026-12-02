@@ -2866,6 +2866,29 @@ Verified: jak3, `levels/city/traffic/citizen/citizen.gc`, `levels/city/traffic/c
 blue robots; with the types changed, 0 units aiming at their own side, the guards of both sides
 hostile in about a fifth of their samples), 2026-11-18.
 
+**A flying turret only aims below it.** `flying-turret`'s `kg-squad-member-method-219` takes a
+target within 60 m across and 15 m up or down, and only lower than the turret (or one its hatred
+memory already holds): two jetpack guards of opposite sides at about the same height do not
+duel, only the higher one aims at the other. A one-line hook at the top of that method, for a
+jetpack of the other side in the same box, makes them aim at each other. Their hatred of each other
+also has to beat the guards' below: at the same 0.5, a jetpack guard aimed at another one in 1
+sample in 25.
+
+Verified: jak3, `levels/city/protect/flying-turret.gc`; the mod Haven City: New Dawn's tests
+`jetpacks` (90 s of war: a red jetpack at a blue one 54 of 316 samples, a blue one at a red one 78
+of 602 before; 62 of 547 and 157 of 518 with hatred 0.9 and the hook) and `jets-fight` (two of
+them in front of Jak: the blue one at the red one 300 frames of 300, the red one never, before the
+hook; 299 and 299 after), 2026-12-02.
+
+**A model of `mod_models` in a level port.** A `mod_models.py` model has no invisible collide
+meshes: built with `build-actor`'s `:gen-mesh #t`, as a level port's own models are, it fails
+(`primitive of mesh ... has too many vertices (max 255, actual 2447)`, `MercExtract.cpp`). Build
+it without `:gen-mesh` when the unit's code makes its own collision (a flying turret does).
+
+Verified: jak3, `goalc/build_actor/common/MercExtract.cpp` (`gen_collide_mesh_from_model_jak3`);
+the mod Haven City: New Dawn's blue jetpack guard (Jak 2's jetpack guard with Jak 3's blue guard
+textures, `textures_from`), 2026-12-02.
+
 The city's own alert end does not work either: `ff-squad-control-method-45` waits during its ending
 for `ff-squad-control-method-48`, the count of guards still in the alert, which is decompiled as
 returning `none`: the value is whatever its last expression left.
