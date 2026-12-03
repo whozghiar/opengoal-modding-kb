@@ -310,6 +310,16 @@ battlefront mod's avatar kept the guards' tazer arc in a field without moving it
 tazer shot read the old address and crashed the game (access violation in the avatar's code),
 and no longer did with the method.
 
+**The lightning engine holds 64 controls.** A `lightning-control` is drawn only through its
+connection to `*lightning-engine*` (`engine/engine/engines.gc`, 64 connections), made by its `new`;
+with the engine full, `add-connection` fails without a word and the control is never updated nor
+drawn. Every crimson guard makes one at its birth for its tazer (`guard.gc`, idle until it tazes), so
+a crowd of more than 64 guards fills the engine, and an arc made after them never shows. The
+battlefront mod raised the engine to 512 (its line in `engines.gc`): Krew's clones' arcs showed in
+every frame, 90 controls in use with about 100 units awake; with 64, in none. Verified: jak3,
+`engine/gfx/generic/lightning/lightning-h.gc` (`new`), `lightning.gc` (`lightning-draw-all`), the
+battlefront mod's scenario 163, 2026-12-03.
+
 Verified: jak3, `levels/city/traffic/citizen/guard.gc` (crimson-guard `relocate`); a crash
 reporter's stack, then the battlefront mod's runs, 2026-10-31.
 

@@ -343,12 +343,22 @@ Its mesh's limits:
 - **Vertex colors.** A primitive without `COLOR_0` gets white (logged as an error), and a static
   model drew overexposed beside the ripped models; with the gray of a ripped merc model's (Ashelin's
   average 0.43) it drew as they do. A background rip's `COLOR_0` are time-of-day weights, not colors
-  (0 to 0.12 on Jak 2's oracle).
+  (0 to 0.12 on Jak 2's oracle). The merc renderer multiplies its lighting by them (`merc2.vert`:
+  `vtx_color = rgba * light_color`), so a rip whose colors are dim draws dark: Jak 2's `krew-clone`
+  has 0.125 everywhere (Krew 0.37 on average), and Jak 2 adds a full green `color-emissive` to its
+  ambient light in code (`castle-baron.gc` `krew-boss-clone`). Before brightening a dark rip, read the
+  original's init for `color-emissive`, `color-mult` and `light-index`.
+- **Blended materials.** A rip writes PS2 alpha (128 is opaque) and `build-actor` halves every
+  texel's alpha (`texture_pool_add_texture`, `alpha_shift` 1), so a `BLEND` material whose texels
+  are all PS2-opaque (Jak 2's `krew-clone`: blended, alpha 128 everywhere) draws half see-through.
+  Turn such materials to `MASK` (opaque) before the build.
 - **A piece of a background.** A background rip (`<level>-background.glb`) holds each TIE prototype
   as a node of its own, its instances in world space: its triangles, moved to the origin, make a
   static model (normals made from them: the background has none).
 
-Verified: jak3, `goalc/build_actor/common/MercExtract.cpp`, `goalc/build_actor/jak3/build_actor.cpp`;
+Verified: jak3, `goalc/build_actor/common/MercExtract.cpp`, `goalc/build_actor/jak3/build_actor.cpp`,
+`common/util/gltf_util.cpp`, `game/graphics/opengl_renderer/shaders/merc2.vert`; the battlefront
+mod's Krew clones (green as in Jak 2 with the emissive, opaque, 2026-12-03);
 the battlefront mod's Oracle (Jak 2's `whole-oracle` TIE, 2615 triangles in 20 primitives, in a
 Jak 3 custom level), round 63, 2026-12-02.
 
