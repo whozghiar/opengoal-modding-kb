@@ -268,6 +268,23 @@ flags per sound.
 The exact `append-sbk`/`build-sbk` call syntax is in
 [1.2.12 of the Lisp wiki](common.md#1212-static-props-custom-levels-and-audio-banks).
 
+### Another game's sounds in a Jak 3 bank
+Jak 1's sounds go into Jak 3's COMMON: `extract_sbk` reads Jak 1's
+`COMMON.SBK` (461 sounds), a `metadata.txt` keeping only the wanted blocks
+(their `"name"` and WAV names changed) feeds `append-sbk`, and the bank
+grows (262 to 266 sounds) and loads without an error. `goal_src/jak3/lib/
+project-lib.gp` has no `append-sbk` (jak2's has): copy it with the jak3
+paths. Give the sounds names of your own: a name Jak 3's code plays but no
+bank holds (`green-eco-idle`, `g-eco-pickup` for its health pickups) would
+start playing in the stock game too. `(file-exists? ...)` in `game.gp`
+(GOOS) and in a GOAL macro lets a build take them only when they were
+extracted (a disc the player may lack). In a mod worktree whose `out/jak3`
+is a junction, the appended `COMMON.SBK` lands in the shared folder, and
+another worktree's build does not copy the disc's over it (its output is
+newer). Verified: jak3, `goalc/build_sbk/build_sbk.cpp`, `goal_src/jak3/game.gp`;
+the battlefront mod's Jak 1 eco sounds, built, read back by `extract_sbk`
+and loaded by the game, 2026-12-03 (not heard: no test reads audio).
+
 ### Looping sounds
 For looped or frame-updated sounds, pre-allocate the sound ID once in the
 actor's `-init` state, never inside the frame loop.
@@ -554,7 +571,15 @@ mesh and textures: the stock AI then drives the imported model unchanged.
   (or advance its frame 0.25 a tick by hand) for real time. At rate 1.0 a
   16-frame hover clip of Jak 2's jetpack guard looped four times a second
   and its legs shook (the battlefront mod, measured 0.994 clip frame a game
-  frame, then 0.249 at rate 0.25, 2026-11-05).
+  frame, then 0.249 at rate 0.25, 2026-11-05). The same holds for any
+  `:framerate` (Jak 3's `build_actor.cpp` writes `speed = 1.0` whatever it
+  is): a clip built at 30 plays twice its own time at rate 1, so play it at
+  rate 0.5 for real time, and count a move's length in game frames (clip
+  frames / 60 s at rate 1). Only `:framerate 60` (the default) plays at its
+  own time at rate 1. A 0.6 s flip built at 30, played at the rate meant to
+  stretch 0.6 s over a 0.67 s jump, ended halfway up and held its last pose
+  (the battlefront mod's Ashelin, her clip frame logged each 2 frames,
+  2026-12-03).
 
 - **New clips from the model's own.** A rip's clips can be cut, held on one pose, chained and
   edited at install, so the repository keeps recipes, never keys taken from the game (the

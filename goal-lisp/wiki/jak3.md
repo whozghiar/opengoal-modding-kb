@@ -2433,6 +2433,12 @@ never sees it. Wrap `pickup-collectable!` on `fact-info-target` to cancel it (re
 to it (a negative health amount). Verified: jak3, `target2.gc`, `target-util.gc`; the battlefront
 mod's 40 m fall (8 segments to 7, its wrapper's cry played), 2026-11-14.
 
+**A pickup asks twice.** `target-handler.gc` `'get-pickup` calls `pickup-collectable!` with the
+amount 0 (to read the value), then with the real amount, and reports `'full` when both return the
+same: a wrapper that fills something must act on an amount above 0 alone, and return values that
+differ between the two calls for the pickup to be taken. Verified: jak3, `engine/target/target-handler.gc`;
+the battlefront mod's green and red eco gauges, filled twice per pickup until the guard, 2026-12-03.
+
 The health ring lights `(the int health)` segments (`hud-classes.gc` `hud-health` `update-values!`):
 a hit that leaves less than 1 shows an empty ring with the player alive. To make an empty ring
 mean death, raise such a hit's damage to the health left. Verified: the battlefront mod's
