@@ -45,7 +45,11 @@ task compile-check
 - In a mod worktree, the session's first compile is forced (`(make-group "iso" :force #t)`,
   AGENTS.md, section 8). Without it a DGO another mod built into the shared `out/` stays: in the
   battlefront mod, CTYPESA.DGO held another mod's art groups, so its troop transports died at birth
-  (their art missing) and no unit came, without an error line.
+  (their art missing) and no unit came, without an error line. The same goes for the textures `task
+  extract` bakes into `out/<game>/fr3/`: another mod's extraction leaves out this mod's models, which
+  are then drawn invisible, nothing in the log (the battlefront mod's build-actor units and its
+  player's class, round 66: in no picture until `task extract` ran again in its worktree, 56 s).
+  Before filming a mod's models, compare those `.fr3` files' dates with the other worktrees' work.
 - `run` boots in debug (save slot 1 loaded) unless `--retail`, the launcher's boot: use it for
   what only a retail boot shows (the Mods menu, code that must not depend on the debug segment).
 - Its exit code is 0 when the scenario printed `SMOKE DONE` and no `SMOKE FAIL` line. Everything

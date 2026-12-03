@@ -904,8 +904,10 @@ Verified: jak3, `engine/target/target-darkjak.gc`, `engine/target/target.gc`,
 player's game before the wrapper, passes after it (both players set one off, no crash), 2026-10-20.
 
 **A shock: the blue gun's knock.** An attack whose `penetrate-using` has `jak-blue-shot` gives the
-unit `knocked-type blue-shot` (`enemy.gc` `penetrate->knocked-type`): it is thrown and twitches
-(a Jak 3 guard plays its `blue-hit` clips, 10 to 12 of `crimson-guard-ag`). An attack that would
+unit `knocked-type blue-shot` (`enemy.gc` `penetrate->knocked-type`): a crimson guard is thrown 8 to
+16 m (`knocked-blue-vxz`) in its plain `knocked` clip and lands in `blue-hit-land`; no code plays its
+`blue-hit` (clip 10 of `crimson-guard-ag`, the electrocuted shake: guard.gc's `blue-hit-anim` is never
+read). An attack that would
 kill keeps the unit at 1 point for a second (`apply-incoming-hitpoint-mods`, its `fated-time`),
 and the knocked state then kills it by itself (`enemy-states.gc`: a nonzero `fated-time` sets its
 hit points to 0), with no hit: a damage step that counts kills when hit points reach 0 misses
@@ -918,6 +920,35 @@ Verified: jak3, `engine/ai/enemy.gc`, `engine/game/penetrate-h.gc`,
 by blue-shot, dead 2 s after the second strike), 2026-11-11; the spider's chain, 3 guards dead at 1
 point then 0 before the second strike, none counted, then 3 of 3 counted on the fating hit,
 2026-11-15.
+
+**An electrocuted guard, a staggered robot, a tumbling spider.** To make a shocked guard shake where
+it stands, override two crimson-guard methods in level code linked after `guard.gc`:
+`knocked-handler` (call the parent, then scale the velocity it wrote: across by 0.1, up to 2 m/s)
+and `knocked-anim-handler`, whose step argument is 0 at the knock, 1 in the air, 2 at the landing,
+3 while the landing plays, 4 after it (#t ends a step). Set `blue-hit` looping on the root channel
+at step 0 (`joint-control-channel-group!` with `num-func-loop!`), advance it with
+`joint-control-channel-group-eval!` through steps 1 to 3 until the knocked state's `state-time` is
+0.8 s old, then play `blue-hit-land-death` (12) once and return #t at its end. A doomed unit
+(`fated-time` set) must then be sent `'death-start` (unless its clip's effects sent it): it sets
+`enemy-flag death-start`, tells the parent (`'child-die`) and drops its pickup, and the knocked
+state ends the unit where it lies; without it the state goes to `die` and the guard plays its
+`die` clip from standing after its fall. Any other knock: call the parent. Do not strike a doomed
+knocked unit again: the new knock starts over in the stock flight (a finishing strike 1.1 s after
+the shock threw the collapsing guard). A `roboguard-city` hit by a blue shot with 1 point or less
+left blows up at once (its event handler); a plain hit that leaves it more plays `knocked-small`
+and `knocked-small-land`. A `spydroid` goes to `knocked` on any hit, lethal or not (`citizen`'s
+event handler), and its knocked state blows it up in its `:enter`; its hit, die and jump clips are
+-1 in its enemy info. Its `knocked0` and `knocked0-land` clips (0.27 and 0.53 s, its fall out of a
+ship) play only if its knocked state's code plays them before the blast, a change to `spydroid.gc`
+itself (CTYPESC loads after CWI and GAME: its own `defstate` wins over one made earlier).
+
+Verified: jak3, `levels/city/traffic/citizen/guard.gc` (`knocked-land-anim`), `citizen.gc`
+(`event-handler`), `levels/city/protect/roboguard-city.gc` (`event-handler`, `knocked-anim`),
+`levels/common/enemy/spydroid.gc` (`knocked`), `engine/ai/enemy.gc` (`knocked-anim-handler`,
+`'death-start`), `engine/common-obs/enemy-states.gc` (`knocked`); the battlefront mod's scenario 165
+(round 66, three runs): the guard shook 0.75 s, 0.13 m from where it stood, fell and died at 1.5 s;
+the robotguard staggered with 0.5 of its points and blew up at the 1.1 s strike; the spider tumbled
+0.8 s, then blew up, 2026-12-03.
 
 ## 4.12 Drawing another process's model elsewhere
 
@@ -3481,7 +3512,18 @@ ends, its sleep that does not take and the landing by hand: the battlefront mod'
 - **Sending Jak into a state from another process:**
   `(send-event *target* 'change-state target-death 'my-mode)` (`target-handler.gc`), his state's
   code getting the mode as its argument.
+- **A process of your own steering round walls, without a nav-control.** The mesh's route table
+  gives, for two polys, the next one toward the second: `(nav-mesh-method-10 mesh out point #f)`
+  finds the poly under a point (the nearest within the mesh's `nearest-y-threshold`; check `(-> mesh
+  route)` is nonzero first), `(lookup-poly-on-route-to-target mesh from to)` the next poly (#f where
+  no route). Their shared edge is the edge `e` of the first whose `(-> poly adj-poly e)` is the
+  next's `id`, its corners `(-> poly vertex e)` and `e + 1`, in the mesh's frame: add `(-> mesh
+  bounds)`. Head for that edge's middle, or for the farthest of the next few edges a straight probe
+  reaches, and straight for the goal once that line is clear; look the way up again every 0.1 s.
+  Avoid `get-route-portal`: on a route bit that names no neighbour it prints a data error and calls
+  `break!`.
 
+The steering round walls: `engine/nav/nav-mesh.gc` (`nav-mesh-method-10`, `lookup-poly-on-route-to-target`, `get-route-portal`); the battlefront mod's Krew clones (round 66, scenario 166: two spots 34 m apart by the Krimzon Guard's base, a wall between them, three route polys, reached in 5 s), 2026-12-03.
 Round 51 of the battlefront mod, 2026-11-19 (Spargus's two districts linked across their 17 to 19 m gap at the pass): `engine/nav/nav-mesh.gc` (`link-to-other-mesh`, `get-route-portal`, `lookup-poly-on-route-to-target`), `engine/nav/nav-mesh-h.gc` (`nav-poly`, `nav-mesh-link`), `engine/spatial-hash/spatial-hash.gc` (`setup-search-box`, `search-for-point`), the extracted links of `ctyslumc` and `halfpipe`; every route of the four linked meshes checked offline; 100 units a side, units on the strip in 443 samples of 2 minutes; `levels/city/common/ff-squad-control.gc` (method 16), named by a vectored exception handler, no crash with the bound.
 Round 50 of the battlefront mod, 2026-11-19 (Spargus ported as one level with Haven City's city code): `levels/city/traffic/vehicle/vehicle-control.gc` (method 15), `levels/wascity/flee-info.gc` (methods 12, 13), `levels/city/common/guard-states.gc` (`flee`); the two crashes named by a temporary vectored exception handler (the mod's lane callback, then flee-info method 13, 3 s into a battle), none in 4 minutes once tested and the units put on the nearest lane within 150 m.
 Round 47 of the battlefront mod, 2026-11-18 (Jak 2's city ported as one Jak 3 level): `engine/nav/nav-mesh-h.gc` (`point-in-poly?`), `engine/nav/nav-enemy.gc` (methods 187, 188), `levels/city/traffic/citizen/citizen.gc` (`'active` post); 150 s of battle: units at the seams 3.5 to 5 m from their waypoint before; with the crossing, 43632 crossings undone by the link poly back in 150 s; with the override, 459 crossings, 1 undone, stuck hops 26 in 150 s (175 in 3 minutes before).

@@ -932,7 +932,8 @@ A `lambda` is compiled as a separate function. When its body names a variable of
 stops on an assertion inside its x86 emitter (`goalc/emitter/IGenX86.cpp`,
 `load32u_gpr64_gpr64_plus_gpr64_plus_s8`) and names no form. Keep such state in a global
 structure (1.4.17) and read it back after the walk. `(let () ...)`, with no binding, does not
-compile either: use `begin`.
+compile either ("Expected 18446744073709551615 arguments for an inlined lambda with type function
+but got 0"): use `begin`.
 
 Verified: jak3, goalc on a temporary test file of the Haven City: New Dawn mod (two
 `iterate-process-tree` lambdas updating a local count and a nearest process), 2026-11-03.
