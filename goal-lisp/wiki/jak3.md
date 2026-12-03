@@ -133,7 +133,21 @@ fall in method 25, then up 3.3 m and down 5.1 m with its own `update-velocity` (
 | Its shake | `(activate! *camera-smush-control* 1228.8 45 1275 1.0 0.9 (-> *display* camera-clock))` |
 
 The Peace Maker's chain sends one process per enemy under that enemy (`process-spawn-function`,
-`:to` it), which draws the bolt while it lives: the same works with your own attack in it. Leave out
+`:to` it), which draws the bolt while it lives: the same works with your own attack in it.
+
+**Jak's electrocution on any unit.** Jak shocked (`target-death.gc` `target-hit-push`, its shock
+modes) draws, every 0.03 s, `(process-drawable-shock-effect self (-> *lightning-spec-id-table* 1)
+lightning-probe-callback (-> *part-id-table* 160) 0 0 40960.0)`: an arc from a random joint to the
+first wall or ground a probe meets within 10 m, spec 1 `lightning-shock` with its crackle, part 160
+its sparks; and `'color-effect 'shock`, `color-mult` set to f, f, f + 0.5 with f random 0.5 to 2.0
+(`powerups.gc`). The same call works on any `process-drawable` with a skeleton, from a process under
+it. An enemy's `'color-effect` handles only `'dark` and #f (`enemy.gc`): set its `draw color-mult`
+yourself and put it back to 1 after.
+
+Verified: jak3, `engine/target/target-death.gc`, `engine/target/target-part.gc`
+(`process-drawable-shock-effect`), `engine/common-obs/powerups.gc`, `engine/ai/enemy.gc`; the
+battlefront mod's tazer (round 67, scenario 169: a crimson guard, a roboguard-city and a spydroid in
+blue arcs to the ground for 0.8 s, `color-mult` 1.1 to 2.5, then 1), 2026-12-03. Leave out
 the nuke's `do-white-screen-effect`, `do-blur-effect`, the music cut and the `nuke-active?` setting.
 Near the camera, `group-gun-dark3-small` (the wall blast) and `group-gun-dark3-stalk` wash the
 screen out in yellow and white (glows 17 to 30 m wide), and so does the dome once the camera is
@@ -1541,10 +1555,27 @@ hips 18 hold the legs (18 to 24, 28). The bit is the joint's node index (`joint-
 12, `gun` on 22 and her fingers on 30 to 37, `#x1fe0200fc0` (the battlefront mod's round 55: her
 firing clip and its recoil on her arms over her walk, screenshots, 2026-11-24).
 
+To hold a pose on the upper body: once a pushed clip reaches its end, `update` drops `frame-targ`
+and plays `base-anim` (with post-blend nonzero, it first seeks on toward the clip's last frame).
+Push the frame at speed 0 with post-end 0, `(push-anim-to-targ top clip frame 3 6 0.0 0.0 #f)`: its
+end is never reached and the pose stays until the next push, or until you set `frame-targ` to #f.
+Code that waits for `frame-targ` #f (the next clip) waits for that too. A crimson guard's
+`gun-attack` on the upper body over its walk or run points the rifle some 60 degrees to the side:
+the stock guard shoots side-on, its main joint (node 3, not in the mask) turned, and over the legs'
+clip that joint follows the legs. A world-space joint-mod on swivelMe (node 4, mode
+`polar-look-at`: `joint-mod-joint-set*-world-handler` multiplies the bone by the quat's matrix)
+turns it back: the turn the joint-mod gives now plus the barrel's heading off the shot's line (the
+`gun` joint, node 13, to the muzzle, 14, on the last frame's bones). Before, after, the barrel off
+the shot's line at each shot, in degrees: walking 74 to 84, 10 to 13; running 66 to 72, 4 to 7;
+standing, on the whole body, 13 both (all pitch: the node 13 to 14 line rises 11 degrees over the
+shot's line, its heading within 1).
+
 Verified: jak3, `engine/process-drawable/process-drawable.gc` (`top-anim-joint-control` `update`),
-`engine/target/target-gun.gc`, `engine/entity/relocate.gc`; the battlefront mod's guard class
-(rifle, grenade and reload clips on the upper body while the legs walk, logged clip by clip and
-seen in screenshots), 2026-11-01.
+`engine/target/target-gun.gc`, `engine/entity/relocate.gc`, `engine/anim/joint-mod.gc`; the
+battlefront mod's guard class (rifle, grenade and reload clips on the upper body while the legs
+walk, logged clip by clip and seen in screenshots), 2026-11-01; its held aim and barrel turn (round
+67, scenario 167: `interp` 1, the frame pushed again once `frame-targ` turned #f, logged frame by
+frame; the barrel angles above), 2026-12-03.
 
 ## 4.20 The order processes run in
 
