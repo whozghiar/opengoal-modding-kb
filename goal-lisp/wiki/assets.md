@@ -537,8 +537,18 @@ mesh and textures: the stock AI then drives the imported model unchanged.
   draws by material (`build-actor`: material and node) and keep only the
   index range of the last primitive of a key, while adding up the triangle
   counts: earlier primitives sharing that material are not drawn. The rips
-  give every primitive its own material; a hand-made `.glb` must do the
-  same, or merge the primitives of a material into one.
+  give every primitive its own material; a hand-made `.glb`, or a prop
+  copied as a second primitive of the same material (`mod_models.py`
+  `mirror_props`: Ashelin's left pistol), must do the same, or merge the
+  primitives of a material into one. The battlefront mod (round 70) keys the
+  draws by material and primitive in both files (the decompiler: material and
+  a primitive counter; `build-actor`: material, node and primitive), after
+  which every primitive draws; rebuild with `task build-release-decomp` and
+  `task build-release-game`, then `task extract`. That fix is in the mod's
+  repository only, not in `master-dev`.
+
+  Verified: jak3, both files; the battlefront mod's Ashelin, one pistol drawn
+  before the fix and two after (smoke scenario 185), 2026-12-04.
 - **Same level as the process.** The skeleton group may live anywhere (a
   GAME file is fine), but the art group must be in the level the drawing
   process belongs to: a Haven City traffic unit takes the level of its

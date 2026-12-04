@@ -159,6 +159,26 @@ stack vectors) stops the game with "suspend called without enough stack". Its fi
 before anything is allocated in it: `(stack-size-set! (-> self main-thread) 1024)`, as
 `game-save.gc` does with 512.
 
+Its function first runs the next frame, not at the spawn (`kernel/gstate.gc`: the macro calls
+`run-next-time-in-process`). An argument that points into the caller's stack (a `'stack` vector, a
+`new 'stack-no-clear` one) is stale by then: pass a vector's three floats (or a static or heap
+vector) and rebuild it in the lambda. Both mistakes stopped the game in the battlefront mod (a
+blast's flight and a shockwave spawned from a player's move), and both lambdas run with floats and
+1024 bytes.
+
+Verified: jak3, `kernel/gstate.gc` (`process-spawn-function`); the battlefront mod's Sig blast and
+Baron plant shockwave (round 70, smoke scenarios 182 and 183, the game stopping before the fix),
+2026-12-04.
+
+**The dark gun's trail parts.** `group-gun-dark-shot-trail` (94) is part 258 (its lightning) and
+parts 259 to 261 (its glows). Part 258's `:func` is `sparticle-dark-shot-lightning`, which reads
+`(-> cpuinfo key proc root trans)`: it needs a launch with a `sparticle-launch-control` of a process
+(a part tracker or the process's own `part`). A plain `launch-particles` of it has no key and stops
+the game; 259 to 261 launch plainly (a growing charge ball at a muzzle).
+
+Verified: jak3, `engine/target/gun/gun-part.gc`; the battlefront mod's Sig charge (round 70,
+scenario 186: the game stopped at the charge with 258, ran with 259 to 261 alone), 2026-12-04.
+
 Verified: jak3, `engine/target/gun/gun-dark-shot.gc` (`gun-dark-shot` impact, `gun-dark-3-nuke`
 impact, impact-small, send-attack!), `engine/target/gun/gun-part.gc`; the battlefront mod's spider:
 a headbutt chained to 3 guards with the bolts, its blast with the rings and a 0.3 dome killing 13
