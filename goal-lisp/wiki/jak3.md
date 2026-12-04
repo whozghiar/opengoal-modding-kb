@@ -943,10 +943,14 @@ and `knocked-anim-handler`, whose step argument is 0 at the knock, 1 in the air,
 at step 0 (`joint-control-channel-group!` with `num-func-loop!`), advance it with
 `joint-control-channel-group-eval!` through steps 1 to 3 until the knocked state's `state-time` is
 0.8 s old, then play `blue-hit-land-death` (12) once and return #t at its end. A doomed unit
-(`fated-time` set) must then be sent `'death-start` (unless its clip's effects sent it): it sets
-`enemy-flag death-start`, tells the parent (`'child-die`) and drops its pickup, and the knocked
-state ends the unit where it lies; without it the state goes to `die` and the guard plays its
-`die` clip from standing after its fall. Any other knock: call the parent. Do not strike a doomed
+(`fated-time` set) must die in that fall: part way into it (0.4 of its frames), play its death
+effect, `(do-effect (-> this skel effect) "death-default" 0.0 -1)` when `skel effect` is nonzero,
+then send `'death-start` only if the flag is still clear. The effect starts the merc dissolve in
+purple sparks (`draw death-timer`) and itself sends `'death-start`, which sets `enemy-flag
+death-start`, tells the parent (`'child-die`) and drops the pickup. With that flag set, the knocked
+state's end sends `'death-end` at once, which hides the unit (`no-draw`): a bare `'death-start`
+without the effect makes the guard vanish at the fall's end, no dissolve. Neither: the state goes
+to `die` and the guard plays its `die` clip from standing after its fall. Any other knock: call the parent. Do not strike a doomed
 knocked unit again: the new knock starts over in the stock flight (a finishing strike 1.1 s after
 the shock threw the collapsing guard). A `roboguard-city` hit by a blue shot with 1 point or less
 left blows up at once (its event handler); a plain hit that leaves it more plays `knocked-small`
@@ -962,7 +966,10 @@ Verified: jak3, `levels/city/traffic/citizen/guard.gc` (`knocked-land-anim`), `c
 `'death-start`), `engine/common-obs/enemy-states.gc` (`knocked`); the battlefront mod's scenario 165
 (round 66, three runs): the guard shook 0.75 s, 0.13 m from where it stood, fell and died at 1.5 s;
 the robotguard staggered with 0.5 of its points and blew up at the 1.1 s strike; the spider tumbled
-0.8 s, then blew up, 2026-12-03.
+0.8 s, then blew up, 2026-12-03; `engine/game/effect-control.gc` (`do-effect` of a `death-info`
+sends `'death-start`), `enemy-states.gc` `knocked` (`'death-end` at its end once the flag is set);
+scenario 179 (round 69): the fall from frame 70, the dissolve drawn 15 frames from frame 80, gone at
+95, 2026-12-04. Replaces "send `'death-start`", which made the guard vanish.
 
 ## 4.12 Drawing another process's model elsewhere
 
