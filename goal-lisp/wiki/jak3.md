@@ -179,6 +179,22 @@ the game; 259 to 261 launch plainly (a growing charge ball at a muzzle).
 Verified: jak3, `engine/target/gun/gun-part.gc`; the battlefront mod's Sig charge (round 70,
 scenario 186: the game stopped at the charge with 258, ran with 259 to 261 alone), 2026-12-04.
 
+**The red gun 1's look on another shooter.** A `gun-red-shot` spawned under any process strikes and
+draws its flash (`group-gun-red-shot-fired`) and beam (part 213), but most of what the player sees
+of the red gun 1 is drawn by Jak's `gun-fire-red-1` (`gun-red-shot.gc`) beside it: part 216 (dark
+shards, its `spt-rotate-y` set to the shooter's heading) and the cone, a `manipy` of
+`skel-gun-red-cone` (Jak's gun art, loaded everywhere) playing its idle once (`'anim-mode 'play1`,
+`'anim "idle"`), turned along the shot (`forward-up->quaternion`), spawned when the sphere 6 m ahead
+of the muzzle is in view and farther than 6 m from the camera. Copy those lines for your shooter.
+The cone cannot be tinted from code: it is drawn from its vertex colors (pale red, on the white
+`common-white`), unlit, and a model's `draw color-mult` and `color-emissive` only scale its lights
+and add to its ambient (`dma-add-process-drawable`'s light setup, `engine/draw/drawable.gc`).
+
+Verified: jak3, `engine/target/gun/gun-red-shot.gc` (`gun-fire-red-1`), `engine/draw/drawable.gc`,
+`decompiler_out/jak3/levels/common/gun-red-cone-lod0.glb` (its materials and vertex colors); the
+battlefront mod's Sig (round 71, scenario 187: 5 cones for 5 shots; color-mult 0.9, 0.3, 2 and then
+0.55, 0.25, 1 drew the same pale red), 2026-12-04.
+
 Verified: jak3, `engine/target/gun/gun-dark-shot.gc` (`gun-dark-shot` impact, `gun-dark-3-nuke`
 impact, impact-small, send-attack!), `engine/target/gun/gun-part.gc`; the battlefront mod's spider:
 a headbutt chained to 3 guards with the bolts, its blast with the rings and a 0.3 dome killing 13
@@ -3640,9 +3656,12 @@ player's shot) finds no bank and is silent; a playable Daxter holds `modeidax`, 
 through the gun functions are silent on his own machine too. The PC sound player keeps each bank's
 data apart (SPU addresses are ignored), so a mod can add mode slots in `AllocateBankName`, skip
 the unloads of mode banks in `srpc.cpp` (`UNLOAD_BANK`), and load the 18 banks once with
-`sound-bank-load` (mode 3, priority 2, while `(rpc-busy? 1)` is 0). The overlord looks a sound up
+`sound-bank-load` (mode 3, priority 2, while `(rpc-busy? 1)` is 0). A mod's class firing a gun's
+sound whatever Jak holds can instead copy it into COMMON under a name of its own
+([assets.md](assets.md), "Another game's sounds in a Jak 3 bank": the battlefront mod's
+`bf-red-fire`, `bf-pmkr-charge`... from MODEGUR1, MODEGUD1...). The overlord looks a sound up
 by its name in capitals with `-` as `_` (`strcpy_toupper`, `soundcommon.cpp`): a C++ check of a
-GOAL sound name must convert it the same way. `red-shot-hit` is in no bank. The wasteland
+GOAL sound name must convert it the same way, and so must a sound appended to a bank. `red-shot-hit` is in no bank. The wasteland
 vehicles do the same through the levels: each has a bank (`wcar.gc` `bank-replace`, the toad's
 `'((wasall1 wastoad))`) that `*vehicle-manager*` `'extra-bank` sets for the driver, so a vehicle
 another player drives is silent unless its bank is loaded as well; the levels follow their own

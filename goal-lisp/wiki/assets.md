@@ -272,7 +272,18 @@ The exact `append-sbk`/`build-sbk` call syntax is in
 Jak 1's sounds go into Jak 3's COMMON: `extract_sbk` reads Jak 1's
 `COMMON.SBK` (461 sounds), a `metadata.txt` keeping only the wanted blocks
 (their `"name"` and WAV names changed) feeds `append-sbk`, and the bank
-grows (262 to 266 sounds) and loads without an error. `goal_src/jak3/lib/
+grows (262 to 266 sounds) and loads without an error. Write each name as
+the Jak 2 and Jak 3 overlords look a played sound up: in capitals, `-` as
+`_` (`BF_GET_GREEN` for a sound the code plays as `"bf-get-green"`). The
+overlord converts the played name (`strcpy_toupper`,
+`game/overlord/jak3/soundcommon.cpp`) and the bank's names are matched as
+stored (989snd `SFXBlock::GetSoundByName`); a name stored as written is
+never found, in silence (`Player::PlaySoundByName` returns 0, its log line
+commented out). Jak 2's and Jak 3's own banks already store them so
+(`extract_sbk` prints `KREW_SPAWN`); Jak 1's store them as written. The same
+route copies a Jak 3 sound out of a bank the battle does not load (a gun's
+mode bank, Lisp wiki jak3 4.46) or a Jak 2 sound (`CASBOSS1.SBK`'s
+`KREW_SPAWN`) into COMMON. `goal_src/jak3/lib/
 project-lib.gp` has no `append-sbk` (jak2's has): copy it with the jak3
 paths. Give the sounds names of your own: a name Jak 3's code plays but no
 bank holds (`green-eco-idle`, `g-eco-pickup` for its health pickups) would
@@ -283,7 +294,11 @@ is a junction, the appended `COMMON.SBK` lands in the shared folder, and
 another worktree's build does not copy the disc's over it (its output is
 newer). Verified: jak3, `goalc/build_sbk/build_sbk.cpp`, `goal_src/jak3/game.gp`;
 the battlefront mod's Jak 1 eco sounds, built, read back by `extract_sbk`
-and loaded by the game, 2026-12-03 (not heard: no test reads audio).
+and loaded by the game, 2026-12-03; their names, written as is until
+2026-12-04, were never found: the round 71 build stores 12 sounds in
+capitals (`extract_sbk` reads them back from the built COMMON.SBK, 274
+sounds, with the same bucket walk as the game's loader,
+`game/sound/989snd/loader.cpp`); not heard: no test reads audio.
 
 ### Looping sounds
 For looped or frame-updated sounds, pre-allocate the sound ID once in the
