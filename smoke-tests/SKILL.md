@@ -56,6 +56,14 @@ task compile-check
   else is in `out/smoke/<test-id>/`: `stdout.log`, the screenshots (open them: a PASS line can't
   see a model drawn wrong), and `log/<game>-crash.txt` after a crash.
 - `git status` after `remove`: no `smoke-test` file or line may reach a commit.
+- **Remove and compile again before the user plays,** at the end of every testing session, not only
+  before a commit. An installed scenario starts at every boot, the user's too: its pad hook
+  (`cpad-get-data`) writes pad 0's sticks every frame and presses the scenario's buttons, so the
+  player cannot move nor turn the camera, while START opens and he jumps by himself. The `out/`
+  game folder is shared by every worktree, so one leftover install reaches every mod of that game.
+  Check the build after: no `smoke-test` string in `out/<game>/iso/GAME.CGO` (the battlefront mod's
+  round 74: the author's "controls dead at spawn, START opening by itself" was scenario 200 left
+  installed, 2026-12-06).
 
 ## 4. Writing a scenario
 
