@@ -235,6 +235,13 @@ pills take that time. An ammo pickup keeps a fixed 15 s (`initialize-ammo-by-oth
 `(-> (the-as collectable (-> pp 0)) fadeout-timeout)` on the `(pointer process)` the call returns
 (the last one born).
 
+**Pickups that fly to Jak.** `(send-event pickup 'suck *target*)` sends any collectable to its
+`suck` state: it flies into Jak and is picked up, as with the suck-in-all cheat
+(`collectables.gc`, `collectable-standard-event-handler`; it ignores the event once in `suck`
+or `pickup`). Send it each frame to the pickups you keep handles of within a radius of Jak for a
+magnet. Verified: jak3, `engine/common-obs/collectables.gc`; the battlefront mod's round 73,
+scenario 193 (a dark eco pickup 5 m from Jak flew to him, one 16 m away stayed), 2026-12-06.
+
 **An eco pickup makes Jak hop.** Taken, an eco collectable (`eco-blue`, `eco-yellow`...) sends its
 picker `'powerup` (`collectables.gc`, the eco's `pickup` state), and Jak standing or walking goes to
 `target-eco-powerup`, a short hop (`target-handler.gc`). With `no-reaction` in the fact's options
@@ -1989,6 +1996,12 @@ An icon is a connection: `(add-icon! *minimap* proc class-index #f (the-as vecto
   (level-get *level* 'my-city))`. Verified: jak3, `engine/ui/minimap.gc` update!; the battlefront
   mod's Jak 2 city level (bf-havenj2), no minimap before the line and Jak 2's map after, 2026-11-15
   (Haven City: New Dawn's havenj2 has the same line).
+- **A ported level where a stock one stood.** A mod level at a stock level's own coordinates (a
+  Spargus copy) shows the stock map once `*minimap-table-entry-array*` has an entry for it: the stock
+  level's entry copied (`corner`, `tex-name`, `meters-per-texel`, `pos-scale`), its `level-name` the
+  mod level's. The level must also hold or register the texture page of that `tex-name`. Verified:
+  jak3, `engine/ui/minimap.gc` (waswide's `map-wascity` entry); the battlefront mod's bf-spargus
+  level, waswide's map on its HUD minimap (scenario 193, the texture found), 2026-12-06.
 - **Hiding the HUD minimap.** `(set-setting! 'minimap 'clear 0.0 (minimap-flag minimap))` hides it,
   as the stock bombbot and blow-tower missions do; `(remove-setting! 'minimap)` from the same process
   brings it back: call it when your own full-screen map closes and when the mode ends.
@@ -4013,6 +4026,15 @@ sparks, sound and pad buzz are Jak's own, played when his collision attack lands
 (`target-handler.gc` `target-send-attack`, then his `'hit` event): `group-spin-hit` and
 `spin-hit` for a spin, `group-punch-hit` and `punch-hit` for a punch, at the contact. A blow sent
 by event plays none of them: spawn them yourself.
+
+An `'attack` event reaches an enemy's damage whatever its `penetrated-by`: `enemy.gc`'s handler
+checks only `enemy-flag vulnerable` and `focus-status grabbed`, then calls `damage-enemy-from-attack!`.
+`penetrated-by` (from `penetrated-by-all&hit-points->penetrated-by`, which clears `generic-attack`,
+`explode`, the gun shots and the blows, then adds some back by hit points: none from 16 up) is read by the
+collision code (`collide-shape.gc`) and the enemy's shoves, not by that event: a blow sent by event
+that never lands is not a penetrate problem. Verified: jak3,
+`engine/ai/enemy.gc` (the `'attack` case of the general event handler), `engine/game/penetrate-h.gc`,
+`engine/collide/collide-shape.gc`, 2026-12-06.
 
 Verified: jak3, `engine/target/target-util.gc`, `engine/target/target.gc`,
 `engine/target/target-handler.gc`, `engine/ai/enemy.gc`; the battlefront mod's round 61, scenario
