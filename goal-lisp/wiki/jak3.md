@@ -526,6 +526,17 @@ down counts from there, not from the top.
   `draw-option` is handed the unadjusted x (70) and width (375), while the page's frame is drawn
   squeezed to the screen's ratio: compute the frame with `adjust-game-x` (unless `use-vis?`).
   `get-aspect-ratio` can say `aspect4x3` in a 16:9 window (the game's own setting).
+- **A page opened on its own state slides in first.** The menu spawned on a state other than
+  `'main` (`starting-state`) runs `come-in`, which eases `pos-transition` from 1.0 to 0.2 (0.0 for
+  `'main`) only while `hud-hidden?` holds, and goes to `idle` once it is there: no key is taken
+  meanwhile, 2.25 s measured from START. `go-away` first seeks `anim-frame` to 0, then
+  `pos-transition` back to 1.0, then goes to `gone`. A mod that wants its page at once sets
+  `pos-transition` to 0.2 from `come-in`'s second frame (`lock-tick-count` over 1, after the
+  ring's sound and the menu mode set on the first) and `anim-frame` to 1.0 at the spawn; to close
+  at once it sets `anim-frame` to 0.0 and `pos-transition` to 1.0 in `go-away`. Done every frame
+  from a per-frame hook, the page took keys 0.5 s after START and went the frame it was left.
+  Verified: jak3, `engine/ui/progress/progress.gc` (`come-in`, `go-away`); the battlefront mod's
+  scenario 197, 2026-12-06.
 - **Everything is paused under a menu,** a mod's processes too, at the title screen as in game:
   work that must go on (network) belongs in the per-frame hook (`*mods-menu-hook*`). The menu
   stops them through a setting: `progress-init-by-other` adds `'process-mask 'set (process-mask
@@ -3734,6 +3745,17 @@ CITYKGF (the Krimzon Guard's machines: `robo-mtl-rattle`, `robo-roll`, `spydroid
 holds `guard-hit`, `spydroid-hit` or `guard-die`: the guards' cries are speech
 (`speech-control-method-13 *speech-control* proc (speech-type guard-hit) n`, `guard.gc`), which
 any process-drawable can ask for, Jak included.
+
+The city banks load with the city only. In another level the city units' own sounds play nothing:
+in Spargus `f-turret-engine` and `fly-turret-jets` (CITYKGF) and `crimson-g-walk` (CITYFFH) were
+missing; copied into COMMON (4.46) they play everywhere. Jak 2's troop transport's `transport` and
+`tran-door-open` are in Jak 2's `CTYWIDE3.SBK`, in no Jak 3 bank. To tell a missing sound from one
+without a voice, read the overlord's `RPC_Player` (`game/overlord/jak3/srpc.cpp`): its
+`snd_GetSoundUserData` returns 0 when no loaded bank holds the name, and the play's handle is 0
+when the sound found no voice (too many at once). A debug line there, behind an environment
+variable, logs each sound the game starts as played, unvoiced or missing (the battlefront mod's
+`OG_SOUND_LOG`; `ProcessMusic` in `iso.cpp` logs the music stream). Verified: jak3, the
+battlefront mod's sound census of six smoke scenarios, 2026-12-06.
 
 Every speech request (`speech-control-method-13` included) goes through
 `speech-control-method-12` `(speech-control process-drawable speech-type)`

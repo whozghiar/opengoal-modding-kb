@@ -70,6 +70,10 @@ task compile-check
   `pc-register-screen-shot-settings` 1920 x 1440 and the shot comes out at that size, the window's
   4:3, nothing stretched (the battlefront mod's class pictures and a letter centered to the pixel,
   round 62, 2026-12-01). Two shots asked in the same frame keep only the last: wait 1 s between.
+  A recording's frames register the same settings, and the game writes the one registered last as
+  the frame ends: a recording frame in the frame of a still shot took its place (four shots of the
+  battlefront mod's round 73 lost). Hold the recording a few frames after a still shot (that mod's
+  `*smoke-shot-hold*`, 4 frames: every shot of its round 74 recordings kept, 2026-12-06).
 - A motion shown as a GIF: a `pc-screen-shot` every N game frames (`pc-register-screen-shot-settings`
   at 640 x 360 keeps up), then the frames joined. GIF delays are whole hundredths of a second, so
   a frame of 4 game frames (66.7 ms) saved as 67 ms is stored as 60 ms and plays 11 % fast: give
@@ -79,7 +83,8 @@ task compile-check
   game frames, 2026-11-24).
 - A page of the START menu takes its keys only once the menu's ring has opened
   (`menu-transition` 0): wait for that before pressing X, or the press is lost (the battlefront
-  mod's result page, scenario 51, 2026-11-14).
+  mod's result page, scenario 51, 2026-11-14). A page opened on its own state slides in first,
+  2.25 s with no key taken (Lisp wiki jak3 4.7).
 - GOAL traps that bite scenarios (a lambda captures no local variable, a handle kept in a global
   symbol loses its pid): search the [Lisp wiki](../goal-lisp/wiki/index.md) first.
 - Keep a unit or a class model as a handle across a wait and resolve it after each wait: a
