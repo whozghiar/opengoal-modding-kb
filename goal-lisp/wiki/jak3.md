@@ -127,10 +127,16 @@ fall in method 25, then up 3.3 m and down 5.1 m with its own `update-velocity` (
 | Its bolt from one unit to another | `process-drawable-shock-effect-bullseye` with source and target (both `process-focusable`: `get-trans` 3 on each), `(-> *lightning-spec-id-table* 16)`, `lightning-probe-callback` and parts 665, 255 and 257 of `*part-id-table*`, every 0.05 s |
 | Its arcs from a unit to the walls near it | `process-drawable-shock-effect-replace` with the unit (a skeleton), spec 15, `lightning-probe-callback`, 0, 0 and a reach |
 | Super Nova (dark 3) dome | `(process-spawn gun-dark-3-sphere params ...)` with a `gun-dark-3-sphere-init-params`, then `'set-pos-and-size` each frame (size-x 8 to 12 m, size-y 4 to 5 m, its scale 1.7 times that) |
+| Its mushroom picture | the dome alone is a see-through warp: `gun-dark-3-nuke`'s impact also draws a `prim-strip` of 4 vertices, texture page 5 index `#x1f`, a quad facing the camera (its side the cross of up and the camera's flat look), size-x to each side and size-y up and down from the dome's top, `*color-gray*` with r, g, b, a at 127 times its fade, alpha `(gs-alpha :b 1 :d 1)` and a `test-1` of `ate 1 atst greater-equal aref #x32 afail 1 zte 1 ztst greater-equal`; `(new 'process 'prim-strip 4 ...)` in your own process draws it while that process lives, `num-verts` 0 hides it |
+| Its stalk | `group-gun-dark3-stalk` (parts 375 to 378: 1 m puffs within 8 m, glows of 17 x 7.2 m and 30 x 50 m); seen from 180 m its column was lost, so a cloud scaled up needs its own copies of those parts, sizes, offsets, speeds and growth scaled (4.51 names a new group) |
 | Its shock rings, smoke and debris | `group-gun-dark3-ring` |
 | Its scorch mark on a unit | `group-gun3-dark-scorched-earth` at the unit's `get-trans` 1, 409.6 up |
 | Its attack | penetrate `explode jak-dark-nuke` (a unit dies as under the Super Nova), damage 32 stock |
 | Its shake | `(activate! *camera-smush-control* 1228.8 45 1275 1.0 0.9 (-> *display* camera-clock))` |
+| Its sound | `"explosion"` at pitch 2.5 (`sound-play`), the stock's fallback for its streamed `pg3nxplo` |
+
+The battlefront mod's Oracle draws all of these four times as big (scenario 210, 2026-12-06):
+verified in game, `engine/target/gun/gun-dark-shot.gc`, `gun-part.gc`.
 
 The Peace Maker's chain sends one process per enemy under that enemy (`process-spawn-function`,
 `:to` it), which draws the bolt while it lives: the same works with your own attack in it.
@@ -234,6 +240,14 @@ passed since its birth, but only while Jak is over 50 m away, unless it carries
 pills take that time. An ammo pickup keeps a fixed 15 s (`initialize-ammo-by-other`), so set
 `(-> (the-as collectable (-> pp 0)) fadeout-timeout)` on the `(pointer process)` the call returns
 (the last one born).
+
+**No pickup at all for a while.** Every way a collectable is taken (touch, attack, the suck of
+blue eco or the cheat) checks `(-> *setting-control* user-current pickups)`: `(set-setting!
+'pickups #f 0.0 0)` stops them all, the pickups waiting where they are, and `(remove-setting!
+'pickups)` lets them be taken again. The battlefront mod turns it off while the player is more than
+3 m over the ground (scenario 205: three dark eco pills under a jetpack 5 m up stayed 3 s; landed,
+he took them). Verified: jak3, `engine/common-obs/collectables.gc`, `engine/game/settings.gc`,
+2026-12-06.
 
 **Pickups that fly to Jak.** `(send-event pickup 'suck *target*)` sends any collectable to its
 `suck` state: it flies into Jak and is picked up, as with the suck-in-all cheat
@@ -412,6 +426,14 @@ copy for its background comes with it (`set-menu-mode`). Through `set-master-mod
 alone, the refused menu left the game in 'game with nothing up. Verified: jak3,
 `engine/ui/progress/progress.gc`, `engine/game/main.gc`; the battlefront mod's scenario 122 (the
 game's menu behind its pause page's Options: refused, then opened), 2026-11-17.
+
+**A stock page from your own page.** Your page can open one of the menu's own pages over it, its
+Back (Triangle) bringing yours again: `(push-state (-> *progress-process* 0))` then
+`(set-next-state (-> *progress-process* 0) 'sound-options 0)` (any state of progress.gc). Clear the
+X that chose it first, `(logclear! (-> *cpad-list* cpads 0 button0-abs 0) (pad-buttons confirm))`
+and the same on `button0-rel 0`, as the menu's own choices do: the new page reads the same frame's
+pad and took the X, opening with its first slider being set, so Triangle only ended the setting.
+Verified: jak3, `engine/ui/progress/progress.gc`; the battlefront mod's scenario 206, 2026-12-06.
 
 The ring's Load Game and Save Game are `menu-main-menu-option`s named `progress-load-save` and
 `progress-save-game` (`*main-options*`). A `define-perm` wrapper of their `respond-progress` that
@@ -3756,6 +3778,18 @@ when the sound found no voice (too many at once). A debug line there, behind an 
 variable, logs each sound the game starts as played, unvoiced or missing (the battlefront mod's
 `OG_SOUND_LOG`; `ProcessMusic` in `iso.cpp` logs the music stream). Verified: jak3, the
 battlefront mod's sound census of six smoke scenarios, 2026-12-06.
+
+A sound name is 128 bits (`static-sound-name`, `engine/sound/gsound.gc`): 16 characters at most,
+so a mod's own names stay short (`bf-j1-ylw-fire`). Jak 1 keeps its yellow eco shot's
+`yellow-fire` and `yellow-explode` in level banks (`SWAMP.SBK`, among others), not in its COMMON:
+a copy into Jak 3's COMMON (4.46) must name that bank. Verified: jak1 `iso_data` SBK files, the
+battlefront mod's scenario 207 sound log, 2026-12-06.
+
+**Music and effects louder or softer for a while.** `(set-setting! 'music-volume 'rel 0.6 0)` and
+`(set-setting! 'sfx-volume 'rel 1.6 0)` multiply the player's own volumes (the `'rel` mode,
+`engine/game/settings.gc`); `remove-setting!` gives them back. The overlord caps a group's volume at
+full (989snd `player.cpp` `SetMasterVolume`), so more than 1 helps only below full. Verified: jak3,
+`engine/game/settings.gc`, the battlefront mod's round 75, 2026-12-06.
 
 Every speech request (`speech-control-method-13` included) goes through
 `speech-control-method-12` `(speech-control process-drawable speech-type)`
