@@ -3744,6 +3744,25 @@ Verified: jak3, `engine/process-drawable/process-focusable.gc` (`get-trans`), `k
 (`activate`); the battlefront mod's round 49, Baron Praxis's body in the attack controller (a
 crash in 1 of 1 runs before, none in 2 after, 20 units on it), 2026-11-19.
 
+**A body the units walk round.** A process with no nav control becomes an obstacle for the nav
+enemies on a mesh by joining the mesh's user list as a placed prop does (`nav-mesh-connect-from-ent`,
+`engine/nav/nav-mesh.gc`): `(add-connection (-> mesh user-list) proc nothing proc #f (-> proc root))`,
+the mesh from `find-nearest-nav-mesh`, with `(nav-flags has-root-sphere)` on its collide-shape's
+`nav-flags`. Each frame the nav engine puts its root sphere (its `trans`, radius `nav-radius`) in
+the mesh's sphere hash, flagged with the low byte of its `backup-collide-as`
+(`add-spheres-from-mesh-user-list`, `engine/nav/nav-engine.gc`), and a unit steers round each
+sphere whose flag shares a bit with its nav control's `sphere-mask` (a uint8), its own nav radius
+added. Masks: crimson guard `#xde` (`guard.gc`), roboguard-city and spydroid the default `#xf8`
+(`nav-control.gc`), flying turret `#x41`: flag the body `civilian` and `obstacle` to reach them all.
+Its process's end takes it off the mesh (`process-disconnect`); clearing `has-root-sphere` drops
+it sooner. It is a steer, not a wall: round a 6.2 m sphere for 20 s the guards kept out, but
+robotguards and spider robots came 3.6 to 5.6 m from its middle and a flying turret 1.2 m. Pushing
+the nav enemies still inside out each frame (`move-to-point!` on their collide-shape) held every
+unit out (the nearest 6.4 m in 80 samples).
+Verified: jak3, `engine/nav/nav-engine.gc`, `engine/nav/nav-mesh.gc`, `engine/nav/nav-control.gc`,
+`levels/city/traffic/citizen/guard.gc`, `levels/city/protect/flying-turret.gc`; the battlefront
+mod's round 76 Oracle (scenario 211), 2026-12-07.
+
 ## 4.48 A death that pins the camera: tf6, tf12, tf14
 
 Dying in lava, melting or burning (`target-death`, `engine/target/target-death.gc`) sets
