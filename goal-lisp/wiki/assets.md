@@ -300,6 +300,25 @@ capitals (`extract_sbk` reads them back from the built COMMON.SBK, 274
 sounds, with the same bucket walk as the game's loader,
 `game/sound/989snd/loader.cpp`); not heard: no test reads audio.
 
+### A copied sound's child sounds
+A sound can start or stop another (its STARTCHILDSOUND, STOPCHILDSOUND or
+BRANCH grain), the target named in the grain and stored as an index into
+the bank (`sound_id`). Copied alone, its target is not in the new bank: the
+index stays -1 and the sound player prints "indirect createchildsound" each
+time the sound plays (989snd `sfxgrain.cpp`), the sound itself heard without
+the child. Copy the target too, under its stock name (Jak 3's
+`crimson-g-walk` starts `cg-armor-step`, both in CITYFFH). `append-sbk`
+then finds it by name among the copied sounds, but that index counts from
+the first copied sound, while the appended sounds follow the bank's own:
+master-dev's `goalc/build_sbk/build_sbk.cpp` does not shift it, so the
+child started the bank's own sound of that index. The battlefront mod's
+`do_append_sbk` adds the bank's sound count to every resolved child index.
+`extract_sbk` on the built bank shows each child's `sound_id`; none of
+Jak 3's 185 stock banks has a negative one. Verified: jak3, the battlefront
+mod's COMMON (262 sounds, 25 appended: the walk's child 284, its armor
+step): the error printed 818 times in a 400-unit battle before, 0 in three
+battles after, 2026-12-07.
+
 ### Looping sounds
 For looped or frame-updated sounds, pre-allocate the sound ID once in the
 actor's `-init` state, never inside the frame loop.
@@ -342,6 +361,18 @@ outside: two closed doors of four in a test, and a line-sphere probe hit each bo
 only; with `"double_sided": 1` on the box nodes, all four doors held Jak at their faces. Verified:
 jak3 custom level (the battlefront mod's bf-havenj2, its `scripts/level_port` mesh step),
 2026-11-15.
+
+A ported level's `import_fr3` `hide_prototypes` (`goalc/build_level/jak3/build_level.cpp`) hides a
+TIE or shrub prototype's triangles, and its collision only where the source `.fr3` tags each
+collision vertex with its prototype (`pad2`, `collision_proto_tag` in
+`decompiler/level_extractor/extract_collide_frags.cpp`, the level port tooling of the mods Haven
+City: New Dawn and Battlefront). master-dev's decompiler writes no tag: the prototype disappears
+and its collision stays, invisible, and the build warns that levels have no prototype tags on their
+collision. Re-extract the source level with the mod's decompiler first (in a worktree the source
+game's `out/jak[x]/fr3` is shared: see 10.1b). Verified: jak3 custom level bf-havenj2, Jak 2's
+`ctymarkb` raised road and parasols, 0 collision triangles hidden before the re-extraction, 1888
+after; the ground under the road kept its collision (`tools/fr3_check --squares`) and its baked
+lighting, dark with the road's shadow, 2026-12-07.
 
 ---
 
@@ -436,6 +467,11 @@ security-env-dest" (a texture of a level left out). A full `task extract` puts i
 Jak 3). In a worktree `out/jak[x]` is shared by every mod: run the whole extraction. Verified:
 jak3, the decompiler with `"dgo_names": ["CGO/GAME.CGO", "DGO/CTYPESC.DGO"]` then the boot, then
 `task extract`, the battlefront mod, 2026-11-17.
+
+The same holds for another game's levels read by a level port: re-extracting one Jak 2 DGO (its
+`.fr3` re-tagged, 9) rewrote the shared `out/jak2/fr3/GAME.fr3` smaller. Copy `out/jak[x]/fr3`
+aside before such a run and put `GAME.fr3` back after, or run the whole extraction of that game.
+Verified: jak2 `CMB.DGO` alone, the battlefront mod, 2026-12-07.
 
 ### 10.2 Texture reachability: two disjoint pipelines
 Before wiring a custom-baked texture to any 2D/UI element (`hud-sprite`,
