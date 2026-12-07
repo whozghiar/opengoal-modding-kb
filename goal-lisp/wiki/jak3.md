@@ -172,9 +172,18 @@ vector) and rebuild it in the lambda. Both mistakes stopped the game in the batt
 blast's flight and a shockwave spawned from a player's move), and both lambdas run with floats and
 1024 bytes.
 
-Verified: jak3, `kernel/gstate.gc` (`process-spawn-function`); the battlefront mod's Sig blast and
-Baron plant shockwave (round 70, smoke scenarios 182 and 183, the game stopping before the fix),
-2026-12-04.
+An object made with `(new 'process ...)` inside the lambda lives in the process's heap, and the
+dead pool's compaction moves that heap (`engine/entity/relocate.gc`): a pointer to it kept in a
+local variable across a `suspend` then points into whatever process lives there now, and writing
+through it corrupts that process. The kernel moves the links it knows of (a `prim-strip`'s link in
+the prim engine), not the lambda's locals. Keep the object's offset from `self` and add it back
+each frame. A process-spawn-function that drew a big `prim-strip` for 10 s crashed the game at the
+end of the battlefront mod's Oracle blast; kept as an offset, it ran to its end.
+
+Verified: jak3, `kernel/gstate.gc` (`process-spawn-function`), `kernel/gkernel.gc` (`compact`);
+the battlefront mod's Sig blast and Baron plant shockwave (round 70, smoke scenarios 182 and 183,
+the game stopping before the fix), 2026-12-04; its Oracle blast's mushroom strip (round 77,
+scenario 213, runs r77-213f and r77-213g to the result page), 2026-12-06.
 
 **The dark gun's trail parts.** `group-gun-dark-shot-trail` (94) is part 258 (its lightning) and
 parts 259 to 261 (its glows). Part 258's `:func` is `sparticle-dark-shot-lightning`, which reads
@@ -902,7 +911,15 @@ the target's attack collide-with (`target-collide-set!`, `target-danger-set!`) l
 and gun shots query the actor hash, built from `*collide-hit-by-others-list*`. To be hit, a shape
 must be in that list, collide-as a bit the attacks look for (`bot`, `civilian`, `enemy`,
 `obstacle`), and `solid` (shots only collide with solid prims). The list enum is offset by one:
-`(collide-list-enum usually-hit-by-player)` adds to `*collide-hit-by-others-list*`.
+`(collide-list-enum usually-hit-by-player)` adds to `*collide-hit-by-others-list*`, and
+`(collide-list-enum hit-by-others)` adds to `*collide-player-list*`, which `*actor-hash*` is not
+built from. A shape made with `hit-by-others` is met by the shots' own collisions only: a blow or a
+blast that probes `fill-actor-list-for-box` on `*actor-hash*` never finds it (the battlefront
+mod's champion bodies took no blow from the player until they moved to `usually-hit-by-player`).
+
+The actor hash also holds the processes asleep in a pool, the city's traffic among them: skip
+`(focus-test? proc inactive disable dead)` before sending an attack. An explosion sent to sleeping
+crimson guards made them react with a body never set up, and the game stopped.
 
 ```lisp
 (let ((cshape (new 'process 'collide-shape self (collide-list-enum usually-hit-by-player))))
@@ -930,7 +947,20 @@ sender's `root`, which a plain process does not have.
 Verified: jak3, `engine/target/logic-target.gc`, `engine/collide/collide-shape-h.gc`,
 `engine/target/target.gc` (`target-slide-down`); seen in game in the multiplayer mod (player hits,
 health 8 to 5, 3 m knockback; a player crouched next to a 2.5 m sphere centered 1 m up),
-2026-10-14.
+2026-10-14; `collide-shape` `new` (the three lists) and the battlefront mod's round 77 (scenario
+214: the player's blows on the enemy champion; scenario 213: the Oracle blast's wave past the
+sleeping traffic), 2026-12-06.
+
+**Sending a guard's grenade back.** The crimson guards' grenade, `vehicle-grenade-deflect`
+(`levels/city/common/cty-guard-projectile.gc`, in CWI, so test its type's name), flies back at its
+thrower when it gets an `'attack` whose penetrate has `spin`, in flight or lying on the ground,
+once; its sender becomes its owner, whose blast it then is. Its shape is in
+`*collide-hit-by-player-list*`, not the actor hash: find it by walking `*active-pool*`
+(`iterate-process-tree`) and send it the attack yourself, with `(penetrate touch spin)` and no
+damage. To make the player its owner, set its `owner-handle` and `ignore-handle` to
+`(process->handle *target*)` after the attack. Verified: jak3, `cty-guard-projectile.gc`
+(`proj-event-handler`); the battlefront mod's champions' blows (round 77, scenario 215: sent back
+at 59 m/s, the player its owner), 2026-12-06.
 
 The area weapons (wave concussor, mass inverter, needle lazer, blasts) do not collide: they fill
 a list from the actor hash and keep the `process-focusable`s with a process mask among `crate
@@ -2484,6 +2514,12 @@ is the shell; the stock draw resets its `scale-x`, not its `scale-y`), put them 
 Verified: jak3, `engine/ui/hud-classes.gc`; the battlefront mod's guards: the rifle "10/20" over 10
 shells, the grenades "3" over 5 shells, the tazer's icon alone (screenshots), 2026-11-06.
 
+**A text in any color.** `draw-string` reads the font's color table (`(-> *font-work* color-table
+n)`, four `rgba` corners per `font-color`) as it writes the string. For a color no `font-color`
+has, set the four corners of one entry (3 is `red`) to yours, draw with that font-color, then put
+the entry back at once. Verified: jak3, `engine/gfx/font.gc`; the battlefront mod's ammo counts in
+their weapon's yellow, blue, pink or red (round 77, screenshots), 2026-12-06.
+
 **Your own picture in place of the gun icon.** In the `draw` wrapper, around the stock call, set
 `(-> this sprites 0 color w)` and `(-> this sprites 1 color w)` to 0 (1 is the gun's picture, 0 the
 glow at its right end; the stock draw resets their scales, not their alpha) and
@@ -3809,6 +3845,13 @@ battlefront mod's scenario 207 sound log, 2026-12-06.
 `engine/game/settings.gc`); `remove-setting!` gives them back. The overlord caps a group's volume at
 full (989snd `player.cpp` `SetMasterVolume`), so more than 1 helps only below full. Verified: jak3,
 `engine/game/settings.gc`, the battlefront mod's round 75, 2026-12-06.
+
+**A fight music at its fighting level.** Each music has four levels, calm to fierce, picked by the
+`sound-excitement` setting a quarter each (`engine/game/settings.gc`, sent as the music's midi
+register 2). Only Jak's own fights raise it (`logic-target.gc`): a mod whose player is not Jak in
+a fight hears the calm level. `(set-setting! 'sound-excitement 'abs 0.8 0)` holds the fiercest
+(0.75 to 0.99); `remove-setting!` gives it back. Verified: jak3, `engine/game/settings.gc`; the
+battlefront mod's round 77 (the setting read back, 0.8, for the whole battle), 2026-12-06.
 
 Every speech request (`speech-control-method-13` included) goes through
 `speech-control-method-12` `(speech-control process-drawable speech-type)`
