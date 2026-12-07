@@ -15,7 +15,7 @@ every change is undone with `undo`.
 
 1. **Prefabs hold structures, not crumbs.** `create_prefab` leaves out elements under 0.5 m
    (`min_size`): keep that; never save loose bolts, debris, stains or tiny props in a prefab. Check
-   its `left_out` answer. A prefab saved into the repository's `library/prefabricated/` is done once
+   its `left_out` answer. A prefab saved into the library's `prefabricated/` is done once
    its recipe is written: the prefab-recipes skill.
 2. **Facades are not buildings.** Most buildings of the game are only a front, open behind. Place a
    facade so that only its front can be seen (against a wall or a cliff, the edge of the level,
@@ -40,9 +40,10 @@ every change is undone with `undo`.
 
 1. `get_status`; `open_level` (or `new_level`); `find_nodes` / `raycast` to know where things are.
 2. Choose: `list_prefabs`, `list_catalog` (`group`: objects, effects, interactive), `list_decor`,
-   `list_models`; the user's own prefabs are in `library/prefabricated/`.
+   `list_models`; the user's own prefabs are in `<library>/prefabricated/`.
 3. Place: `place` / `place_many` (`on_ground: true` drops onto the surface below). A prefab placed is
-   a group: `list_groups`, `select` with `group`. Many alike: `repeat` (row, circle, scatter);
+   a group: `list_groups`, `select` with `group`, `transform_nodes` with `group` to move it whole (with
+   `ids` alone, its collision stays behind). Many alike: `repeat` (row, circle, scatter);
    in order: `arrange` (`ground` so that nothing floats). Playable: `place` with `kind: "gameplay"`
    (`start`, `checkpoint`, `creature` with its type in `creature`, `death_zone` under the level),
    `set_route` for a moving platform, `generate_navmesh` where creatures walk (before placing

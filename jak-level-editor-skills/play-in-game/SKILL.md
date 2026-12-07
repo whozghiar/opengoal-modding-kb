@@ -23,7 +23,7 @@ compiled; closing the editor (`stop_game_test`) closes that game and takes the t
   makes such a copy; then goalc `(lt "127.0.0.1" <port>)`. Never stop another program's game.
 - Stop a try (`stop_game_test`) before killing the editor that started it: a killed editor leaves
   `JLT.DGO` and `jle-test.fr3` in the game's `out/jak3/`.
-- When it fails, the log says why; `<prefs>/game-test/jak3/goalc.log` and `gk.log` hold what the
+- When it fails, the log says why; `<library>/cache/game-test/jak3/goalc.log` and `gk.log` hold what the
   compiler and the game printed.
 
 ## By hand
@@ -36,10 +36,10 @@ Always give jak-project's programs `--proj-path` (else they find the project by 
 "jak-project" in their path).
 
 0. **The editor**: `target/release/jak-level-editor.exe` (or `target/debug/`, or
-   `npx yarn tauri dev`; build it first: the build-and-test skill), with `--library <folder>` when
-   the levels are not in `library/`; or the MCP server, which starts it.
+   `npx yarn tauri dev`; build it first: the build-and-test skill), with `--library <folder>` for
+   another library than its preferences'; or the MCP server, which starts it.
 1. **Export**: `Level > Export for the game...` or the MCP tool `export_level` (`name`, `replaces`
-   for a level taking the place of one of the game's). It writes `library/exports/<project>/` laid
+   for a level taking the place of one of the game's). It writes `<library>/exports/<project>/` laid
    out like a jak-project checkout, with a `README.md` giving the exact lines to add.
 2. **Into jak-project** (the user's own checkout: ask which branch before touching it, and say how
    to go back): copy `custom_assets/` and `goal_src/` of the export into it, add the lines of the

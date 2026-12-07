@@ -1,6 +1,6 @@
 ---
 name: doc-captures
-description: Make the screenshots of the documentation again (docs/user-guide.md, docs/mcp.md, README.md) in docs/captures/<feature>/. Use after a change to the interface or a feature shown in the docs, or when adding a feature to the user guide.
+description: Make the screenshots and GIFs of the documentation again (docs/user-guide.md, docs/mcp.md, README.md) in docs/captures/<feature>/ and docs/gifs/. Use after every change, fix or removal of a feature the docs show (a panel, a tool, a window), and when adding a feature to the user guide.
 ---
 
 # Documentation captures
@@ -40,6 +40,11 @@ seen; never the user's preferences) and drives it two ways:
   ring of the button held, a drag, the terrain brush's stroke), then Escape and release.
   `shot(..., mouse=True)` keeps the mouse where it is; otherwise it is moved out of the view first
   (its label would show).
+
+Every change to a feature the docs show makes its pictures again, in the same change: its
+captures (`--only <feature>`; a new feature gets its section in `SECTIONS`) and its GIF
+(`python tools/feature_gifs.py --only <clip>`, same options, ffmpeg on the PATH; a new feature its
+clip in `CLIPS`). A picture showing a button, a text or a panel that changed is stale.
 
 Tips:
 
