@@ -371,8 +371,23 @@ and its collision stays, invisible, and the build warns that levels have no prot
 collision. Re-extract the source level with the mod's decompiler first (in a worktree the source
 game's `out/jak[x]/fr3` is shared: see 10.1b). Verified: jak3 custom level bf-havenj2, Jak 2's
 `ctymarkb` raised road and parasols, 0 collision triangles hidden before the re-extraction, 1888
-after; the ground under the road kept its collision (`tools/fr3_check --squares`) and its baked
-lighting, dark with the road's shadow, 2026-12-07.
+after, 2026-12-07.
+
+A tagged prototype is not all of a prop's collision: Jak 2 keeps much of it in the level's own
+mesh, untagged, which `hide_prototypes` alone leaves walkable and invisible. The East Market's
+hover road kept its deck 2 m under its drawn glass, walls up to 60 m high along its sides that
+only vehicles collide with (pat `nojak` set, `nopilot` clear, the same bits in Jak 2 and Jak 3:
+Jak walks through them, a probe stops on them), and slopes at its ends running into the ground.
+The Battlefront mod's `import_fr3` options take them (`goalc/build_level/common/fr3_import.h`,
+in that mod's repository): `hide_level_collision` drops the level collision lying on the hidden
+prototypes' triangles (2.5 m up or down), then within 4 m of them the collision no kept drawn
+triangle backs and the vehicle-only walls, only where a triangle's middle lies above the ground
+(9.5 m there); `clear_boxes` drops the tfrag and untagged collision lying in a box (middle across,
+top in height), for architecture tied to the prop: its access ramps, a slope half backed by the
+ground it meets. Check a level's ground with `tools/fr3_check --dump`, which writes a box's
+collision, TIE and tfrag triangles to text: the market's up-facing collision under 9.6 m kept
+23,941 m2, as in Jak 2's. The ground keeps the hidden prop's shadow baked in its lighting. Verified: jak3 custom level bf-havenj2, smoke runs r81-239a to d (probes
+every 4 m on three lanes over the old road, Jak dropped from 26 m on it), 2026-12-08.
 
 ---
 
