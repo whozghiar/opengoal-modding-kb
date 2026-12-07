@@ -1181,7 +1181,15 @@ the spider robot (stuck in 1 of 8 class changes before, 0 of 8 after), 2026-11-1
   Replaying one elsewhere: set `(-> *launch-matrix* trans)`, then `part-tracker-spawn` with
   `part-tracker-subsampler` when the group has `(sp-group-flag sp13)`, else `part-tracker`. A
   group's id is its index in `*part-group-id-table*`; a level's groups are zero while it is not
-  loaded.
+  loaded. Jak's gun groups can place parts from Jak's gun, not from the tracker:
+  `group-red-2-charge` (`engine/target/gun/gun-part.gc`) has three of its five parts converge on
+  or follow `(-> *target* gun fire-point)` (`birth-func-converge`, `sparticle-red-2-converge`,
+  `sparticle-track-gun-joint-player-y`, which also takes Jak's height plus 1 m). The gun's `post`
+  (`gun-util.gc`) sets that point from the gun's muzzle only while the gun is out; with it put
+  away the point stays where it last was. Replayed on another model, set `fire-point` to the
+  tracker's position in the tracker's callback each frame, or that glow hangs far off (the
+  battlefront mod's round 78: Sig's charge glow 0 m from his muzzle after, scenario 223,
+  2026-12-07).
 - Every projectile goes through `projectile-init-by-other` (`engine/common-obs/projectile.gc`),
   which never returns (it goes to the first state): act before calling the stock one. Fire one
   with `spawn-projectile` (type, params, a process-drawable parent, pool); the type is level code,
@@ -1672,7 +1680,12 @@ To hold a pose on the upper body: once a pushed clip reaches its end, `update` d
 and plays `base-anim` (with post-blend nonzero, it first seeks on toward the clip's last frame).
 Push the frame at speed 0 with post-end 0, `(push-anim-to-targ top clip frame 3 6 0.0 0.0 #f)`: its
 end is never reached and the pose stays until the next push, or until you set `frame-targ` to #f.
-Code that waits for `frame-targ` #f (the next clip) waits for that too. A crimson guard's
+Code that waits for `frame-targ` #f (the next clip) waits for that too. Reading the clip's frame
+to time a hit on it: right after the push, the joint-control's top channel still holds the previous
+clip; `update` makes the new clip's channel at its next run, when `update-time` is behind
+`frame-push-time`. Read `frame-num` of that channel only once `frame-push-time` is below
+`update-time` and the channel's `frame-group` is the pushed clip (the battlefront mod's round 78:
+a guard's rifle butt landing at frame 3.5 of its clip, scenario 220, 2026-12-07). A crimson guard's
 `gun-attack` on the upper body over its walk or run points the rifle some 60 degrees to the side:
 the stock guard shoots side-on, its main joint (node 3, not in the mask) turned, and over the legs'
 clip that joint follows the legs. A world-space joint-mod on swivelMe (node 4, mode
@@ -3653,6 +3666,9 @@ ends, its sleep that does not take and the landing by hand: the battlefront mod'
 - **The city's war music.** `(set-setting! 'music 'portattk 0.0 0)` plays the music of the game's
   assaults on the city (`levels/city/protect/assault-task.gc`, `levels/city/port/attack/ctyport-attack.gc`)
   in every district, in place of each section's own; `remove-setting!` gives them back.
+  `'mcredits` is the music of the end credits (`levels/title/title-obs.gc`, `target-credits`), and
+  `(set-setting! 'music-volume 'abs 0.0 0)` silences the music until its `remove-setting!`, for
+  a pause before a new one.
 - **A robotguard rolling on its walks.** `citizen-travel-anim` plays the run clip from
   `get-run-anim` (a citizen's `anim-run`) once the nav speed passes 6 m/s: set `anim-run` to the
   ball clip (13), `dist-run-anim` to 43690 (roll-chase's own pace: speed / 40960), `interp` 1.0 and

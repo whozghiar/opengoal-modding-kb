@@ -642,6 +642,13 @@ in the `.gp` include list. A forward reference to an undeclared type is a
 compile error; a forward reference to an unloaded *virtual* slot is a
 silent runtime no-op (see [1.2.2](#122-define-a-state)).
 
+A `define-extern` lets an earlier file call a function defined later in the link order, but a
+type, a `defconstant` or a macro of a later file stays unknown there: `(type? obj later-type)` and
+the constant are compile errors. Compare `(-> obj type symbol)` with the type's quoted name, or put
+the code that needs the type in the later file and call it through a `define-extern`. Verified:
+jak3, the battlefront mod's round 78 (a grenade type from a file linked after the caller),
+2026-12-07.
+
 ### 1.4.2 REPL ghost memory
 
 After large changes, do a cold restart of the REPL and a fresh boot. Hot
