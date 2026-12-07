@@ -629,6 +629,12 @@ mesh and textures: the stock AI then drives the imported model unchanged.
   capture's two-handed pistol grip brings her two pistols together in front of her. Verified:
   Jak 3, the battlefront mod's round 54 (`make_ashelin_clips.py`, `mod_models.py` `made_from` and
   `pose_from`; renders of each clip, smoke scenario 139 in game), 2026-11-21.
+- **An FBX with several takes.** The studio's FBX loader keeps a file's first take only
+  (`clips[0]`). A Mixamo download can carry a one-frame take first: its capture then comes in as
+  one pose. Open the FBX in Blender (headless is fine), keep the action with the most keys, export
+  it as glb and give the studio the glb. Verified: Jak 3, the battlefront mod's round 79 (Mixamo's
+  `Hit Reaction.fbx`, its first take one frame long; the glb's hit played 26 frames in game, smoke
+  scenario 226), 2026-12-07.
 - **Jak's own clips as the capture.** A rip of Jak (`jakb-lod0.glb`, 289 clips) with one animation
   left in its glTF (the JSON chunk rewritten, the binary chunk kept) is a capture `apply_mocap`
   takes: the studio maps Jak's joint names (`Larm`, `Lforarm`, `sk_lhand`, `neckA`...) on its own.

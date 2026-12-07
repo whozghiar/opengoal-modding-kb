@@ -917,6 +917,12 @@ built from. A shape made with `hit-by-others` is met by the shots' own collision
 blast that probes `fill-actor-list-for-box` on `*actor-hash*` never finds it (the battlefront
 mod's champion bodies took no blow from the player until they moved to `usually-hit-by-player`).
 
+The same goes the other way for Jak: `logic-target.gc` makes his shape `hit-by-others`, so it sits in
+`*collide-player-list*` and a process's own blow that probes `fill-actor-list-for-box` on
+`*actor-hash*` never finds the player. Append `(-> *target* control)` to the shapes the probe
+returned when there is room, and tell foes from friends as for the other shapes (the battlefront
+mod's `bf-fill-blow-shapes`: the AI champions' blows never reached the player's champion before it).
+
 The actor hash also holds the processes asleep in a pool, the city's traffic among them: skip
 `(focus-test? proc inactive disable dead)` before sending an attack. An explosion sent to sleeping
 crimson guards made them react with a body never set up, and the game stopped.
@@ -949,7 +955,8 @@ Verified: jak3, `engine/target/logic-target.gc`, `engine/collide/collide-shape-h
 health 8 to 5, 3 m knockback; a player crouched next to a 2.5 m sphere centered 1 m up),
 2026-10-14; `collide-shape` `new` (the three lists) and the battlefront mod's round 77 (scenario
 214: the player's blows on the enemy champion; scenario 213: the Oracle blast's wave past the
-sleeping traffic), 2026-12-06.
+sleeping traffic), 2026-12-06; the battlefront mod's round 79 (scenario 225: the AI Baron's
+blows hurt the player's Ashelin once `bf-fill-blow-shapes` added Jak's shape), 2026-12-07.
 
 **Sending a guard's grenade back.** The crimson guards' grenade, `vehicle-grenade-deflect`
 (`levels/city/common/cty-guard-projectile.gc`, in CWI, so test its type's name), flies back at its
