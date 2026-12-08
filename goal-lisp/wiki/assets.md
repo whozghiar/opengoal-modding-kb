@@ -384,10 +384,15 @@ prototypes' triangles (2.5 m up or down), then within 4 m of them the collision 
 triangle backs and the vehicle-only walls, only where a triangle's middle lies above the ground
 (9.5 m there); `clear_boxes` drops the tfrag and untagged collision lying in a box (middle across,
 top in height), for architecture tied to the prop: its access ramps, a slope half backed by the
-ground it meets. Check a level's ground with `tools/fr3_check --dump`, which writes a box's
-collision, TIE and tfrag triangles to text: the market's up-facing collision under 9.6 m kept
-23,941 m2, as in Jak 2's. The ground keeps the hidden prop's shadow baked in its lighting. Verified: jak3 custom level bf-havenj2, smoke runs r81-239a to d (probes
-every 4 m on three lanes over the old road, Jak dropped from 26 m on it), 2026-12-08.
+ground it meets. The prop's stains float once it is hidden: Jak 2 draws stains, blotches and
+torn plaster as shrubs (`city-mark-wall-blotch-01`, `city-mark-ground-blotch-01`, one strip each)
+stuck on it, so `hide_level_collision` also drops each shrub strip with half its corners or more
+on the hidden prototypes' triangles and less than half on what stays drawn (498 triangles there;
+the stains on kept walls stay). Check a level with `tools/fr3_check --dump`, which writes a box's
+collision, TIE, tfrag and shrub triangles to text: the market's up-facing collision under 9.6 m
+kept 23,941 m2, as in Jak 2's. The ground keeps the hidden prop's shadow baked in its lighting.
+Verified: jak3 custom level bf-havenj2, smoke runs r81-239a to e (probes every 4 m on three lanes
+over the old road, Jak dropped from 26 m on it, the camera along the old deck), 2026-12-08.
 
 ---
 
