@@ -50,6 +50,11 @@ task compile-check
   are then drawn invisible, nothing in the log (the battlefront mod's build-actor units and its
   player's class, round 66: in no picture until `task extract` ran again in its worktree, 56 s).
   Before filming a mod's models, compare those `.fr3` files' dates with the other worktrees' work.
+- A worktree builds its own tools (`out/build`). After a merge of `master-dev` that changed the
+  compiler or the decompiler, the old ones fail: `task extract` stops on `Invalid option in field
+  specification: :handle-type` (`all-types.gc`) and so does the forced compile. Run `task
+  build-release-game` then `task build-release-decomp` in the worktree first (3 minutes with
+  sccache; two mod worktrees with tools of October, 2026-12-09).
 - `run` boots in debug (save slot 1 loaded) unless `--retail`, the launcher's boot: use it for
   what only a retail boot shows (the Mods menu, code that must not depend on the debug segment).
 - Its exit code is 0 when the scenario printed `SMOKE DONE` and no `SMOKE FAIL` line. Everything
@@ -82,6 +87,16 @@ task compile-check
   the frame ends: a recording frame in the frame of a still shot took its place (four shots of the
   battlefront mod's round 73 lost). Hold the recording a few frames after a still shot (that mod's
   `*smoke-shot-hold*`, 4 frames: every shot of its round 74 recordings kept, 2026-12-06).
+- Stills for a cover or a README: hide the HUD every frame (`hide-hud-quick`, `engine/ui/hud.gc`),
+  set the hour (the time-of-day process's `'change 'hour` event) and, where the Mods menu has
+  one, a fixed weather (`*mods-menu-weather*` 1, sunny). A plain `'teleport` to the camera keeps
+  its view: Jak turned between shots gave 20 shots of one background. `'teleport-to-vector-start-string`
+  with a point 8 m behind him and 2 m up puts the camera behind him (Lisp wiki jak3, 4.41), and
+  `'string-min-height` and `'string-max-height` at 1.5 and 2.5 m (`'abs`) raise its look from the
+  ground to the skyline. A debug boot draws its console into every shot ("outside of bsp",
+  "subtitle pos", the build's hash): at 1920 x 1440, crop 116 px off the top and 64 off the bottom
+  in Jak 2, 60 and 48 in Jak 3. Verified: jak2 and jak3, `engine/camera/cam-master.gc`; the covers
+  of six mods, 2026-12-09.
 - A motion shown as a GIF: a `pc-screen-shot` every N game frames (`pc-register-screen-shot-settings`
   at 640 x 360 keeps up), then the frames joined. GIF delays are whole hundredths of a second, so
   a frame of 4 game frames (66.7 ms) saved as 67 ms is stored as 60 ms and plays 11 % fast: give
