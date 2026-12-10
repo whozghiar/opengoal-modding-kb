@@ -228,6 +228,17 @@ both:
 (reset (-> this alert-state))                          ;; the wipe (native)
 ```
 
+The camera, not Jak, keeps the traffic awake. `per-frame-cell-update` (`traffic-engine.gc`)
+marks a city cell active when the math camera is within the cell's radius + 20 m of it, or within
+radius + 200 m (vehicles) or + 120 m (pedestrians) with the cell in the view frustum, and
+`update-traffic-amount` sends `'traffic-off` that same frame to every citizen and guard outside
+the active cells: the process goes `inactive` and is reused for a new spawn elsewhere, under the
+same handle. A guard picked before a camera move can be another guard in another street a frame
+later; compare its place frame to frame, or choose units already in the camera's frame. The same
+rule in Jak 3: [jak3.md 4.18](jak3.md#418-what-the-game-removes-out-of-its-players-view).
+Verified: jak2, `levels/city/traffic/traffic-engine.gc`; the Rebellion mod's cover runs (a duel
+pair gone, then back elsewhere, the frame after each camera move), 2026-12-10.
+
 ## 3.7 Process heap & art-group lifetime diagnostics
 
 A process printed by the REPL as `:heap N/N` (used == total) has already
@@ -287,6 +298,17 @@ Kernel entry: `goal_src/jak2/kernel/gcommon.gc`,
 ```
 
 ## 3.9 Additional verified facts
+
+A Jak hidden with `no-draw` while he spawns at a continue point falls through the city and dies
+(`target-continue`, `target-falling`, `target-hit` from the endless fall, `target-death`), and
+each continue resets every actor of the city: a smoke run that hid Jak before its warp to
+`ctyinda-start` died every 3 s for 10 minutes, the screen blacking out each time. Hiding him only
+while `(collide-status on-ground)` is set in his `control status`, and showing him otherwise, kept
+him standing for whole runs. Refusing attacks (`state-flags disable-attacks`) does not help: the
+endless fall passes that test (`target-handler.gc`). Why `no-draw` drops him: [jak3.md
+4.34](jak3.md#434-the-player-hidden-his-bones-and-his-collision). Verified: jak2,
+`engine/target/target-handler.gc`; the Rebellion mod's cover runs, 172 continues with Jak hidden
+at spawn, none hidden on the ground only, 2026-12-10.
 
 `enemy && !guard` on `process-mask` isolates city Metal Heads exactly:
 `citizen-enemy::citizen-init!` sets `enemy`, `crimson-guard::citizen-init!`
