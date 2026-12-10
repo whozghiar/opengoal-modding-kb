@@ -3315,6 +3315,22 @@ jump. Verified: jak3, `engine/camera/cam-master.gc`; the battlefront mod's scena
 camera at y 40.8 m for 8 s while the player fell to 7.7 m; following the fall once fixed),
 2026-11-14.
 
+**A wider view on the rig.** The `cam-pov` state never writes its slave's `fov`, while `cam-fixed`
+and `cam-pov-track` copy `(-> *camera* settings fov)` into theirs (`cam-states.gc`), so the `fov`
+setting does not reach a rig's view. The combiner copies the active slave's `fov` into the math
+camera (`cam-combiner.gc`): set the slave's field every frame from the rig's update. 11650.845 (64
+degrees) is the stock value.
+
+```lisp
+(let ((sl (-> *camera* slave)))
+  (when (and sl (nonzero? sl) (-> sl 0))
+    (set! (-> sl 0 fov) (degrees 100))))
+```
+
+Verified: jak3, `engine/camera/cam-states.gc` (`cam-pov`), `engine/camera/cam-combiner.gc`; the New
+Dawn mod's cover runs, the view widened at each of 80, 90, 100 and 110 degrees (palace plaza stills),
+2026-12-10.
+
 **A jump at a set velocity.** An upward speed written into `(-> *target* control transv)` from
 another process does not lift Jak off the ground in his stance. His standard event handler
 (`target-handler.gc` `target-standard-event-handler`) takes `'launch` with a minimum and maximum
