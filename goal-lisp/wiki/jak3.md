@@ -1531,8 +1531,9 @@ into a heap carved from an active level instead, no level loaded: no crash), 202
   `(logand -16 (+ (* elt-size elt-count) 31))` bytes. Among them, the PC port still applies the
   save's `audio-language` and `subtitle-language` to `*setting-control*` `user-default`: a save made
   in another language changes the voices and subtitles the player chose in the options (a French
-  player of the Haven City: New Dawn mod heard English voices). That mod comments those two cases
-  out of `load-game` (`og:preserve-this`), compiled, not yet played. Verified: jak3,
+  player of the Haven City: New Dawn mod heard English voices). `master-dev` comments those two
+  cases out of `load-game` (`og:preserve-this`), so every Jak 3 mod keeps the options' languages:
+  `game-language` and `subtitle-language` in `pc-settings`; compiled, not yet played. Verified: jak3,
   goal_src/jak3/engine/game/game-save.gc, 2026-12-11.
 - **The last save, again.** `(auto-save-command 'restore 0 (-> *game-info* auto-save-which) proc
   #f)` loads the slot the game last loaded or saved, as the START menu's Load Game does
