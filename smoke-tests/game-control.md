@@ -32,7 +32,8 @@ each driven by a script, without anyone at the controller:
   `display-settings.json` (`display_mode` 0 = windowed, `window_xpos`) and the `(window-size w h)`
   line of `pc-settings.gc` place each window. A second debug instance only warns that the REPL
   port is taken.
-- **Into the game without input:** `-boot -fakeiso -debug` loads save slot 1.
+- **Into the game without input:** `-boot -fakeiso -debug` starts the game with Jak and no story
+  progress; the scenario loads a save itself (`SKILL.md`, section 3).
 - **Screenshots from C++:** set `g_screen_shot_settings->name` (and its size), then
   `g_want_screenshot = true` (`game/graphics/screenshot.h`): the renderer saves the next frame as
   `<config>/OpenGOAL/<game>/screenshots/<name>.png`. GOAL's `capture-pc.gc` is debug-only.

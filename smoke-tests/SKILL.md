@@ -55,8 +55,13 @@ task compile-check
   specification: :handle-type` (`all-types.gc`) and so does the forced compile. Run `task
   build-release-game` then `task build-release-decomp` in the worktree first (3 minutes with
   sccache; two mod worktrees with tools of October, 2026-12-09).
-- `run` boots in debug (save slot 1 loaded) unless `--retail`, the launcher's boot: use it for
-  what only a retail boot shows (the Mods menu, code that must not depend on the debug segment).
+- `run` boots in debug unless `--retail`, the launcher's boot: use it for what only a retail boot
+  shows (the Mods menu, code that must not depend on the debug segment).
+- No boot loads a save (master-dev since 2026-10-10): a debug boot starts with no story progress, a
+  retail boot plays the title screen (Jak 3: then the opening scene, where Jak comes out in the
+  desert). A scenario that needs the story's progress loads save slot 1 once Jak is out, with the
+  call of the game's debug menu "Load Game" entry, then waits for the load's process to end and for
+  Jak (Haven City: New Dawn's scenarios, Jak 3, debug and retail, 2026-12-11).
 - Its exit code is 0 when the scenario printed `SMOKE DONE` and no `SMOKE FAIL` line. Everything
   else is in `out/smoke/<test-id>/`: `stdout.log`, the screenshots (open them: a PASS line can't
   see a model drawn wrong), and `log/<game>-crash.txt` after a crash.
