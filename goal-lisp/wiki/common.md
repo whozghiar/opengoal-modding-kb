@@ -326,7 +326,16 @@ so the registration would silently never run. You call
 ```
 
 Prefix every symbol with your mod slug (`*mod-<slug>-*`, `mod-<slug>-*`)
-to avoid collisions between mods. Add `"my-slug-menu.o"` to your
+to avoid collisions between mods.
+
+The menu lists the entries sorted by slug, with `string<=?` (`mods-menu-rebuild`). That function
+compares the two strings over the shorter one's length and then returns `#t`, so a slug that
+starts another is "<=" it both ways: `"haven-city-new-dawn"` and
+`"haven-city-new-dawn-2-breath-of-peace"` came out in no set order (New Dawn last, after its two
+other entries). A mod with several entries in a set order gives each a slug no other one starts
+with: `"<slug>-1"`, `"<slug>-2-<name>"`, `"<slug>-3-<name>"`. Verified: the three games'
+`kernel/gstring.gc` and `pc/features/mods-menu.gc`; Jak 3, Haven City: New Dawn's three entries,
+smoke runs `nd-menu3` (wrong order) and `nd-menu4` (in order), 2026-12-11. Add `"my-slug-menu.o"` to your
 `.gd` **after** `"mods-menu.o"`. Full architecture (controls, entry types,
 pitfalls, the one real Jak 2/Jak 3 difference) is in
 [`guides/mods_menu.md`](../../../../docs/modding/guides/mods_menu.md); copy-paste starting point:

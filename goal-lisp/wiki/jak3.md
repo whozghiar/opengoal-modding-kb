@@ -1528,7 +1528,12 @@ into a heap carved from an active level instead, no level loaded: no crash), 202
   camera, hints, brightness and contrast from the save's tags. To keep the local ones, rewrite
   those tags' `elt-type` to `(game-save-elt sfx-volume)`, which `load-game` skips (the PC port
   keeps volumes in `pc-settings`). Tags follow each other at
-  `(logand -16 (+ (* elt-size elt-count) 31))` bytes.
+  `(logand -16 (+ (* elt-size elt-count) 31))` bytes. Among them, the PC port still applies the
+  save's `audio-language` and `subtitle-language` to `*setting-control*` `user-default`: a save made
+  in another language changes the voices and subtitles the player chose in the options (a French
+  player of the Haven City: New Dawn mod heard English voices). That mod comments those two cases
+  out of `load-game` (`og:preserve-this`), compiled, not yet played. Verified: jak3,
+  goal_src/jak3/engine/game/game-save.gc, 2026-12-11.
 - **The last save, again.** `(auto-save-command 'restore 0 (-> *game-info* auto-save-which) proc
   #f)` loads the slot the game last loaded or saved, as the START menu's Load Game does
   (`progress.gc`); the auto-save process's `done` keeps that slot in `*game-info*` `auto-save-which`
