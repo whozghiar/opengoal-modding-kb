@@ -3103,6 +3103,30 @@ Verified: jak3, `levels/city/traffic/citizen/citizen.gc`, `levels/city/traffic/c
 blue robots; with the types changed, 0 units aiming at their own side, the guards of both sides
 hostile in about a fifth of their samples), 2026-11-18.
 
+**A vehicle can take a place in the attack controller.** Nothing in `allocate-attacker` and `init!`
+asks for a citizen: a mod's ship (a `vehicle` process) took a place, `init!` with its type (13, a
+side of the mod's own, or 4, a Freedom League rifle guard) and a `hatred-map-callback`, and the
+controller gave it enemies and made it one. When `mission-squad-control-method-12` picks a new
+enemy for a place, it sets `cai2` in its `flags`: the unit reads `enemy` and clears the flag, as
+`guard.gc` does. A place whose focus is `disable`, `dead` or `inactive` is not attackable. Free the
+place with `remove-attacker` (which also sends every unit that hunted it to look again) when the
+vehicle lands, is boarded or dies. Verified: jak3, `levels/wascity/mission-squad-control.gc`
+(`allocate-attacker`, `remove-attacker`, method 12); Haven City: New Dawn's red and blue guard ships
+(run `nd-red-vs-blue`: 3 + 3 Hellcats and 3 + 3 guard bikes, rounds in flight from the blue ships on
+1616 frames and from the red ones on 1359, with the player raising no alert), 2026-12-11.
+
+**Jak 3's alert reaches the vehicles, not the guards on foot.** A rider knocked off a guard vehicle
+(`'knocked-off`, `levels/city/traffic/vehicle/vehicle-rider.gc`) calls `squad-control-method-18` on
+its squad, which raises the alert; `ff-squad-control-method-47` then sends `'alert-begin` with the
+player's focus to every active process of a `ttf0` traffic type. `crimson-guard`'s handler of
+`'alert-begin` does nothing (a debug-boot check alone). So a mod's vehicle that answers
+`'alert-begin` hunts the player while the guards on foot do not: send the guards `'member-attacked`
+(4.38) under the same condition, or answer `'alert-begin` only when they get it. Verified: jak3,
+`levels/city/common/ff-squad-control.gc` (method 47), `levels/city/traffic/citizen/guard.gc`;
+Haven City: New Dawn's Breath of Peace (a guard ship's pilot knocked off: the ships chased the
+player, the guards did not, until the ships answered only while the mod's alert, which sends
+`'member-attacked`, was on; run `nd-stolen-ship4`: 9 guards on the player), 2026-12-11.
+
 **A flying turret only aims below it.** `flying-turret`'s `kg-squad-member-method-219` takes a
 target within 60 m across and 15 m up or down, and only lower than the turret (or one its hatred
 memory already holds): two jetpack guards of opposite sides at about the same height do not
