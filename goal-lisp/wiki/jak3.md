@@ -2957,6 +2957,12 @@ into the loaded art: for each `merc-ctrl` of the skeleton group's art group (`mg
 detail), each effect's `extra-info`, its `mei-envmap-tint` at `envmap-tint-offset` times 16 bytes,
 field `tint`. Every process drawing that model takes it.
 
+Jak 1's and Jak 2's build-actor write the same tint (`gen_dummy_extra_info` in
+`goalc/build_actor/jak1/` and `jak2/`), and Jak 2's `foreground.gc` draws it the same way, for each
+effect whose `effect-usage` has 1 set (the envmap): a blue Krimzon Guard made with build-actor shone
+red on its armor until its art's tint was set to a cool white (168, 180, 200) right after
+`initialize-skeleton`, through the draw-control's `lod-set` (each level's `geo`).
+
 The stock models' tints are far dimmer than build-actor's: `roboguard-city`'s art reads 55 55 55 in
 most of its effects (38 54 55 and 60 60 60 in a few), and `spydroid`'s has no envmap effect at all.
 A recolor given the dummy tint mirrored to blue (102, 161, 255) shone about three times as bright
@@ -2965,7 +2971,9 @@ way, from `art-group-get-by-name` with the art group's name without `-ag`).
 Verified: jak3, `goalc/build_actor/jak3/build_actor.cpp`, `engine/gfx/foreground/foreground.gc`,
 `engine/gfx/foreground/merc/merc-h.gc`; the battlefront mod's round 49, its blue robotguard's tint
 read back as 80ffa166 and seen blue in a screenshot, 2026-11-19; round 52, the stock tints read in
-game (scenario 138) and the blue robotguard set to 80555555, 2026-11-19.
+game (scenario 138) and the blue robotguard set to 80555555, 2026-11-19. Jak 2: `goalc/build_actor/jak2/build_actor.cpp`,
+`engine/gfx/foreground/foreground.gc`; Haven City: Rising Resistance's blue guard, the red sheen
+gone in a smoke-run screenshot, 2026-12-11.
 
 ## 4.36 The Mods menu: a greyed-out flag
 
