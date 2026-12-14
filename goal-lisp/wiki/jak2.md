@@ -353,6 +353,44 @@ stock `death-default` is 75 ticks over the time factor (15 frames), mesh drawn 4
 through `merc-death-spawn`. Run the cloud in a child process: the die states wait for children
 before `cleanup-for-death`; re-read the guard from `(-> self parent)` after each `suspend`.
 
+**A build-actor model has no collision meshes.** `initialize-skeleton` calls
+`find-collision-meshes` (`engine/collide/collide-shape.gc`), which reads the mesh prims' meshes from
+the `'collide-mesh-group` lump of `(-> this draw jgeo extra)`. A build-actor joint geometry has no
+such lump: every mesh prim keeps its mesh `#f` and the log prints `ERROR: Failed to find collision
+meshes`. On a Hellcat (`car.gc` `allocate-and-init-cshape`) the mesh prim is the one prim that
+collides with Jak and his attacks, so Jak's blows and Dark Jak's bomb go through a recolored one.
+Right after `initialize-skeleton`, put the stock art group's joint geometry in `draw jgeo` (the
+stock skeleton group's `jgeo` index into the stock art group), call `find-collision-meshes` on the
+root, and put the build-actor one back; the first lookup's error line still prints.
+
+**At alert 0 the city flies one guard bike and one Hellcat.** `update-alert-state`
+(`traffic-engine.gc`, run by `update-traffic` every frame) copies the alert level's row of
+`*alert-level-settings*` and rewrites each guard type's `target-count` from it; row 0 gives
+`bike-turret` and `hellcat-turret` a `target-count` of 1, and `activate-by-type` spawns only while
+`active-count` is below `target-count`. Raising `want-count` alone leaves one of each: set their
+`target-count` too, each frame after `update-traffic` (in `traffic-manager`'s `update`, before
+`kill-excess-once` and `spawn-all`).
+
+**A foreground collide-cache probe needs the list bits.** A line-sphere probe through
+`*collide-cache*` walks the actor lists only when its `collide-with` has `hit-by-player-list`
+and `hit-by-others-list`: `(collide-spec vehicle-mesh)` alone hits no vehicle (`t` stays at
+-100000000), with the two list bits it hits a Hellcat's mesh.
+
+**The city's anti-air turrets exist only near the camera.** Each `cty-guard-turret` entity
+(`levels/city/ctywide-obs.gc`; nine in the city, one in the Industrial section, `cty-guard-turret-3`
+in `ctyinda`) has the `ctywide` bit in its kill-mask. An entity is born only when its kill-mask
+shares no bit with its level's `task-mask`, which takes `ctywide` from the `task-mask` setting
+(default `ctywide never`): `traffic-manager-init-by-other` clears it
+(`(add-setting! 'task-mask 'clear 0.0 (task-mask ctywide))`), and the city's visibility from the
+camera does the rest (`engine/entity/entity.gc`, the actor birth loop). A turret 134 m from
+`ctyinda-start` is not born; with the camera 12 m from it, it is.
+
+Verified: jak2, `engine/collide/collide-shape.gc`, `levels/city/traffic/traffic-engine.gc`,
+`levels/city/traffic/traffic-manager.gc`, `engine/entity/entity.gc`; the Rising Resistance mod's
+smoke tests H1 (`mesh prims 1 with a mesh 1`, `probe hellcat t 0.3049`) and W1 (5 blue and 5 red
+guard vehicles out at alert 0; no turret from `ctyinda-start`, the turret up 12 m away),
+2026-12-14.
+
 **Traffic pools hold 20 pooled processes per type.** `add-reserved-process`
 (`levels/city/traffic/traffic-engine.gc`) drops a 21st from the pool while it stays alive, and
 `inactive-object-array` is 21 x 20 handles: a want-count above 20 needs both raised. The guard
