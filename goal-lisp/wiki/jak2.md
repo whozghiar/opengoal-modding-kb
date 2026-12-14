@@ -366,7 +366,14 @@ same (`goal_src/jak3/engine/collide/collide-shape.gc`): a Jak 2 Hellcat rebuilt 
 Jak 3's `h-hellcat` found 1 mesh of 1 with the swap to `hellcat-ag`'s joint geometry, 0 without it.
 The stock art group must be in a loaded level (`art-group-get-by-name`): where it is not, there is
 nothing to swap in. Its shadow (`shadow-geo`, entry 4 of the Hellcat's art group) can be copied
-to `draw shadow` the same way. Verified: jak3, the New Dawn mod's test `hellcat-look`, 2026-12-14.
+to `draw shadow` the same way. Verified: jak3, the New Dawn mod's test `hellcat-look`, 2026-12-14. Where no stock art
+group is loaded, let the spheres meet Jak instead: with flag 8 in the rigid-body constants (the
+Hellcat's), `alloc-rbody-control!` (Jak 3 `levels/city/traffic/vehicle/vehicle.gc`) gives the sphere
+prims (`prim-type` -1) `collide-as` `vehicle-sphere` alone and leaves Jak to the mesh prim; after it,
+`iterate-prims` the root and add `vehicle-mesh` to each sphere's `collide-as` and `jak player-list` to
+its `collide-with`, as the cars without flag 8 have. A line-sphere probe with `vehicle-mesh` and the two
+list bits then hits the vehicle (t 0.29), and misses it with the bits taken off again. Verified: jak3,
+the New Dawn mod's test `bop-hellcat-hit`, 2026-12-14.
 
 **At alert 0 the city flies one guard bike and one Hellcat.** `update-alert-state`
 (`traffic-engine.gc`, run by `update-traffic` every frame) copies the alert level's row of
