@@ -1084,6 +1084,15 @@ sends `'death-start`), `enemy-states.gc` `knocked` (`'death-end` at its end once
 scenario 179 (round 69): the fall from frame 70, the dissolve drawn 15 frames from frame 80, gone at
 95, 2026-12-04. Replaces "send `'death-start`", which made the guard vanish.
 
+**Out of the gun's auto-aim, still hit by aimed shots.** The gun's target search
+(`target-gun.gc`) drops a candidate whose `get-search-info-flag` answers with `abort` in it. A
+unit that answers `abort` (its own method, or a hook at the top of its type's method returning
+`(search-info-flag abort)` for the units to skip) is never aimed at by itself, while a shot the
+player aims by hand still hits it: the shots' collision does not read that flag. Verified: jak3,
+`engine/target/target-gun.gc` (the two `abort` tests); Haven City: New Dawn's test `no-aim` (run
+`nd-no-aim`, sampled once a second: the search skipped 31 of 31 blue guards and 118 of 118 blue
+ships with the hook, 0 of 51 red guards and 0 of 119 red ships without it), 2026-12-14.
+
 ## 4.12 Drawing another process's model elsewhere
 
 A process keeps its draw-control's `art-group` and `jgeo`, not the skeleton-group it was built
@@ -1852,6 +1861,18 @@ is taken without it.
 
 Verified: jak3, `levels/city/traffic/vehicle/vehicle-util.gc`, `engine/game/settings.gc`; the
 battlefront mod's battles (`user-current pilot` #f during a fight), 2026-11-01.
+
+**Hang on first, or take it at once.** `vehicle-method-129` (`vehicle-util.gc`) measures the
+height of the player's point (his position + 2 m) above the vehicle's root: `floats 2`. Above
+-3.5 m (-14336.0), that is unless his feet are more than 5.5 m under the root, Triangle takes the
+vehicle at once, its rider knocked off. Lower (and below -2 m), not already hanging, Triangle sends him to
+the nearest grab rail (`'pilot-edge-grab`), where he hangs with `vehicle-flag player-edge-grabbing`
+set; Triangle again takes it. A flying vehicle low enough for the first case is taken at once:
+make the first branch also require the edge-grab flag (a mod's own test in that `or`) and the
+player hangs on first every time. Verified: jak3, `levels/city/traffic/vehicle/vehicle-util.gc`
+(`vehicle-method-129`); Haven City: New Dawn's Breath of Peace, test `bop-hang` (run
+`nd-bop-hang2`: the player 1 m under a blue Hellcat's root, hanging and not piloting after the
+first Triangle, piloting after the second), 2026-12-14.
 
 ## 4.22 Leaper lizards (`flut`): where their code lives, spawning one
 
@@ -3115,6 +3136,16 @@ vehicle lands, is boarded or dies. Verified: jak3, `levels/wascity/mission-squad
 (run `nd-red-vs-blue`: 3 + 3 Hellcats and 3 + 3 guard bikes, rounds in flight from the blue ships on
 1616 frames and from the red ones on 1359, with the player raising no alert), 2026-12-11.
 
+**What a hatred callback returns.** `mission-squad-control-method-13` calls the place's
+`hatred-map-callback` with the unit and each candidate's `city-attacker-info`: a negative answer
+means "use the table" (`hatred-indices`), 0 means no hatred (only an index above 0 counts), and a
+positive one is an index of `hatred-vals` to use instead. A ship that should fight the ships and
+the guards but not the citizens answers 0 for a citizen (its `self-type` 1) or a candidate whose
+process is a `vehicle`, and -1 for the rest. Verified: jak3,
+`levels/wascity/mission-squad-control.gc` (method 13); Haven City: New Dawn's Praxis invasion,
+red ships attacking the blue guards on foot and blue ships the red ones (`nd-no-aim` and
+`nd-bop-hang2` runs, rounds from the blue ships on 879 frames), 2026-12-14.
+
 **Jak 3's alert reaches the vehicles, not the guards on foot.** A rider knocked off a guard vehicle
 (`'knocked-off`, `levels/city/traffic/vehicle/vehicle-rider.gc`) calls `squad-control-method-18` on
 its squad, which raises the alert; `ff-squad-control-method-47` then sends `'alert-begin` with the
@@ -3126,6 +3157,13 @@ player's focus to every active process of a `ttf0` traffic type. `crimson-guard`
 Haven City: New Dawn's Breath of Peace (a guard ship's pilot knocked off: the ships chased the
 player, the guards did not, until the ships answered only while the mod's alert, which sends
 `'member-attacked`, was on; run `nd-stolen-ship4`: 9 guards on the player), 2026-12-11.
+
+The level a knocked-off rider asks for is its call's second argument, 2 in the stock code:
+`squad-control-method-18` raises the alert to it, clamped to the squad's `alert-state max-level`,
+never lowers it, and does nothing while the squad's `war` flag is set. Pass a higher level there to
+make a stolen ship a top-level alert. Verified: jak3, `levels/common/hvehicle/squad-control.gc`,
+`levels/city/traffic/vehicle/vehicle-rider.gc`; Haven City: New Dawn's Breath of Peace (level 4
+passed: `alert level 4, target is Jak #t`, run `nd-bop-hang2`), 2026-12-14.
 
 **A flying turret only aims below it.** `flying-turret`'s `kg-squad-member-method-219` takes a
 target within 60 m across and 15 m up or down, and only lower than the turret (or one its hatred
