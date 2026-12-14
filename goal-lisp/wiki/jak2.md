@@ -361,7 +361,12 @@ meshes`. On a Hellcat (`car.gc` `allocate-and-init-cshape`) the mesh prim is the
 collides with Jak and his attacks, so Jak's blows and Dark Jak's bomb go through a recolored one.
 Right after `initialize-skeleton`, put the stock art group's joint geometry in `draw jgeo` (the
 stock skeleton group's `jgeo` index into the stock art group), call `find-collision-meshes` on the
-root, and put the build-actor one back; the first lookup's error line still prints.
+root, and put the build-actor one back; the first lookup's error line still prints. Jak 3 is the
+same (`goal_src/jak3/engine/collide/collide-shape.gc`): a Jak 2 Hellcat rebuilt with build-actor for
+Jak 3's `h-hellcat` found 1 mesh of 1 with the swap to `hellcat-ag`'s joint geometry, 0 without it.
+The stock art group must be in a loaded level (`art-group-get-by-name`): where it is not, there is
+nothing to swap in. Its shadow (`shadow-geo`, entry 4 of the Hellcat's art group) can be copied
+to `draw shadow` the same way. Verified: jak3, the New Dawn mod's test `hellcat-look`, 2026-12-14.
 
 **At alert 0 the city flies one guard bike and one Hellcat.** `update-alert-state`
 (`traffic-engine.gc`, run by `update-traffic` every frame) copies the alert level's row of
