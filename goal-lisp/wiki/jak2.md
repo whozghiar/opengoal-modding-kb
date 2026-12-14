@@ -396,6 +396,28 @@ smoke tests H1 (`mesh prims 1 with a mesh 1`, `probe hellcat t 0.3049`) and W1 (
 guard vehicles out at alert 0; no turret from `ctyinda-start`, the turret up 12 m away),
 2026-12-14.
 
+**A guard vehicle takes Jak as its foe in two places.** A `vehicle-guard` chases and shoots its
+`pursuit-target` (a handle; `vehicle-guard.gc`). Jak becomes it through `vehicle-method-134`,
+called by `vehicle`'s `'attack` handler when the attack's offender is Jak (an AI-driven guard
+vehicle, flag `#x04` of 3.1) and by the `'impact-impulse` case when Jak rams it hard, and through the
+`'alert-begin` event, which `send-alert-events` (`traffic-engine.gc`) sends to every guard and guard
+vehicle while the alert is 2 or more. A mission's ambush (spawn behavior 9) is a third way. Gating
+those two keeps a vehicle off Jak in free play; a `pursuit-target` set to another process (a guard)
+makes the stock pursuit chase and shoot that process. Verified: jak2,
+`levels/city/traffic/vehicle/vehicle-guard.gc`, `vehicle.gc`; the Rising Resistance mod's smoke test
+W2 (blue vehicles gated: 0 on Jak in 120 samples of the war zone and 30 at alert 4, while red ones
+took him 86 times; Jak's hit sent the red Hellcat after him, not the blue one), 2026-12-14.
+
+**A parked vehicle from code.** `vehicle-spawn` (`traffic-manager.gc`) with `behavior` 0 and no
+spawn flags runs `vehicle-init-by-other`, then `vehicle-method-136` goes `idle`, then `waiting`: a
+pilotless vehicle, drawn, holding the given position and rotation until something touches it, as
+the city's parked vehicles do. `'traffic-off-force` puts it away (`inactive`, `no-draw`). Code in
+a DGO loaded before the city names the type as `(the-as type (-> 'hellcat value))`. A vehicle
+spawned over Jak is pushed up or down by him: keep 10 m between them when comparing heights or
+looks. Verified: jak2, `levels/city/traffic/vehicle/vehicle.gc`, `vehicle-util.gc`; the Rising
+Resistance mod's smoke test H2 (a stock and a recolored Hellcat parked side by side, both still
+1 m up after 3 s; spawned over Jak, one rose 3.5 m and the other sank to 0.3 m), 2026-12-14.
+
 **Traffic pools hold 20 pooled processes per type.** `add-reserved-process`
 (`levels/city/traffic/traffic-engine.gc`) drops a 21st from the pool while it stays alive, and
 `inactive-object-array` is 21 x 20 handles: a want-count above 20 needs both raised. The guard
